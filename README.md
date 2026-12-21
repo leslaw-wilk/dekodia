@@ -27,4 +27,4 @@ The three pages were last checked in current Firefox, Chromium and WebKit (Safar
 
 ## Before publishing
 
-This is concept copy based on the short company description provided. Confirm the service descriptions and replace the sample `hello@dekodia.se` contact address in `index.html` with Dekodia AB's preferred inbox before publishing.
+This is concept copy based on the short company description provided. Confirm the service descriptions before publishing. The contact button in `index.html` writes to leslaw.wilk@dekodia.com.

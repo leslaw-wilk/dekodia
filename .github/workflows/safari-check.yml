@@ -1,0 +1,48 @@
+# Checks the site in Safari on macOS and in Mobile Safari on an iOS Simulator.
+# Runs on pushes to branches other than main, or by hand. Results are uploaded as the
+# "safari-results" artifact: macos.txt, ios.txt, reports.jsonl and screenshots.
+name: Safari check
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start the test server
+        run: |
+          python .github/safari/serve.py 8000 > server.log 2>&1 &
+          sleep 2
+          curl -sf -o /dev/null http://localhost:8000/index.html
+      - name: Safari on macOS
+        continue-on-error: true
+        run: |
+          sudo safaridriver --enable
+          python -m pip install --quiet selenium
+          python .github/safari/macos.py
+      - name: Mobile Safari on the iOS Simulator
+        continue-on-error: true
+        run: python .github/safari/ios.py
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```'; cat results/macos.txt results/ios.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          grep -h FAIL results/*.txt || echo "no FAIL lines"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safari-results
+          path: |
+            results/
+            server.log
