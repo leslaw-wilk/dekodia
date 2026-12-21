@@ -2,6 +2,10 @@
 
 Needs serve.py on port 8000 and `sudo safaridriver --enable`. Set BROWSER=firefox or chrome to
 try the script elsewhere. Each check logs FAIL lines instead of stopping the run.
+
+Screenshots are element screenshots. On GitHub's macOS runners Safari paints only background
+colours into its window, even for a plain page without this site's CSS, so full-window WebDriver
+screenshots and screen captures come out blank; WebKit's element snapshot renders normally.
 """
 import os, subprocess, time, traceback
 from pathlib import Path
@@ -38,6 +42,10 @@ def size(d, w, h):
         d.set_window_size(w + (w - iw), h + (h - ih))
     return d.execute_script("return [innerWidth, innerHeight]")
 
+def shot(d, name, sel="html"):
+    try: d.find_element(By.CSS_SELECTOR, sel).screenshot(str(OUT / name))
+    except Exception as e: log(f"  screenshot {name} failed: {e!r:.160}")
+
 def section(name, fn, d):
     try: fn(d)
     except Exception:
@@ -54,31 +62,35 @@ def pages(d):
         bad(st[0] == ("dark" if st[5] else "light"), f"{key} theme does not follow the system")
         bad(st[1] == ("#0a0d0d" if st[0] == "dark" else "#f2f5f5"), f"{key} theme-color {st[1]}")
         bad(st[3] <= st[4], f"{key} horizontal overflow")
-        d.save_screenshot(str(OUT / f"mac-{key}-{st[0]}.png"))
+        shot(d, f"mac-{key}-{st[0]}.png")
         d.find_element(By.CSS_SELECTOR, ".theme-toggle").click(); time.sleep(0.4)
         t1 = d.execute_script("return [document.documentElement.dataset.theme || 'dark', localStorage.getItem('dk-theme')]")
         d.refresh(); time.sleep(1.2)
         t2 = d.execute_script("return document.documentElement.dataset.theme || 'dark'")
         log(f"  toggle -> {t1}, after reload {t2}")
         bad(t1[0] != st[0] and t1[1] == t1[0] and t2 == t1[0], f"{key} toggle/persist")
-        d.save_screenshot(str(OUT / f"mac-{key}-{t2}.png"))
+        shot(d, f"mac-{key}-{t2}.png")
         d.execute_script("localStorage.removeItem('dk-theme')")
         d.execute_script("const a = document.querySelectorAll('.primary-nav a[href^=\"#\"]')[2]; document.querySelector(a.getAttribute('href')).scrollIntoView({behavior: 'instant'})")
         time.sleep(0.9)
         rail = d.execute_script("return [...document.querySelectorAll('.section-rail a')].map(a => a.className || '-')")
         log(f"  rail={rail}"); bad(any("is-current" in c for c in rail), f"{key} rail")
         if key == "root":
+            hit = d.execute_script("""const h = document.querySelector('h1'); h.scrollIntoView({block: 'center', behavior: 'instant'});
+              const b = h.getBoundingClientRect(), s = getComputedStyle(h), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+              return [s.opacity, s.visibility, !!(e && e.closest('h1'))]""")
+            bad(hit == ["1", "visible", True], f"h1 not visible to hit-testing {hit}")
             d.execute_script("document.querySelector('.hx').scrollIntoView({block: 'center', behavior: 'instant'})"); time.sleep(0.8)
             ActionChains(d).move_to_element(d.find_element(By.CSS_SELECTOR, '.hx-b[data-f="ts"]')).perform(); time.sleep(0.4)
             hx = d.execute_script("return [document.querySelector('.hx-read').textContent.trim().slice(0, 40), document.querySelectorAll('.hx-b.is-on').length]")
-            d.save_screenshot(str(OUT / "mac-root-inspector.png"))
+            shot(d, "mac-root-inspector.png", ".hx")
             d.execute_script("document.querySelector('.hx-tree button[data-f=\"crc\"]').focus()"); time.sleep(0.3)
             hx2 = d.execute_script("return document.querySelector('.hx-read').textContent.trim().slice(0, 40)")
             log(f"  inspector hover={hx} focus={hx2!r}")
             bad(hx[0].startswith("timestamp") and hx[1] == 4 and hx2.startswith("crc"), "inspector")
         if key == "bge":
             d.execute_script("document.querySelector('.ratio-fig').scrollIntoView({block: 'start', behavior: 'instant'})"); time.sleep(0.9)
-            d.save_screenshot(str(OUT / "mac-bge-ratio.png"))
+            shot(d, "mac-bge-ratio.png", ".ratio-fig")
 
 def wide(d):
     got = size(d, 1720, 900)
@@ -100,39 +112,8 @@ def fallback(d):
             log(f"  fallback faces={[f for f in fonts if 'Fallback' in f[0]]}")
             bad(not any(f[2] == "loaded" for f in fonts if "Fallback" not in f[0]), "web fonts were not blocked under nofonts/")
             bad(all(f[2] == "loaded" for f in fonts if "Fallback" in f[0]), "a fallback face failed to load")
-            d.save_screenshot(str(OUT / "mac-root-fallback.png"))
+            shot(d, "mac-root-fallback.png")
     bad(abs(res["real"]["doc"] - res["fallback"]["doc"]) <= 8, "page height moves when the web fonts load")
-
-RAF = """const cb = arguments[arguments.length - 1]; let n = 0; const tick = () => { n++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-  setTimeout(() => cb({vis: document.visibilityState, focus: document.hasFocus(), raf1s: n, screen: [screen.width, screen.height], outer: [outerWidth, outerHeight], dpr: devicePixelRatio}), 1000);"""
-PLAIN = "document.body.innerHTML = '<p style=\"margin:0;font:bold 140px/1 Arial,sans-serif;color:#000;background:#ff0\">CAPTURE TEST</p>'; document.body.style.background = '#ff0'"
-
-def screen(name):
-    r = subprocess.run(["perl", "-e", "alarm 20; exec @ARGV or die qq(exec: $!)", "screencapture", "-x", str(OUT / f"mac-cap-screen-{name}.png")], capture_output=True, text=True)
-    if r.returncode: log(f"  screencapture {name} rc={r.returncode} {r.stderr.strip()[:160]}")
-
-def capture(d):
-    # Tells a blank WebDriver screenshot apart from a page that really does not paint. Variants:
-    # site at 1280, site without the grain overlay, a page with no site CSS, and a window that
-    # fits the runner's screen. Each saves a WebDriver shot (mac-cap-*.png) and a screen capture.
-    size(d, 1280, 900); d.get(BASE + PAGES["root"]); time.sleep(2)
-    vis = d.execute_script("""const h = document.querySelector('h1'), b = h.getBoundingClientRect(), s = getComputedStyle(h);
-      const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-      return [s.opacity, s.visibility, s.color, !!(e && e.closest('h1')), Math.round(b.top), Math.round(b.height)]""")
-    log(f"capture: h1 opacity, visibility, color, hit-test, top, height = {vis}")
-    bad(vis[0] == "1" and vis[1] == "visible" and vis[3], "h1 not visible to hit-testing")
-    log(f"  site 1280: {d.execute_async_script(RAF)}")
-    d.save_screenshot(str(OUT / "mac-cap-site.png")); screen("site")
-    try: d.find_element(By.CSS_SELECTOR, "h1").screenshot(str(OUT / "mac-cap-h1.png"))
-    except Exception as e: log(f"  element screenshot failed: {e!r:.160}")
-    d.execute_script("document.head.insertAdjacentHTML('beforeend', '<style>body::before{display:none!important}</style>')"); time.sleep(0.8)
-    d.save_screenshot(str(OUT / "mac-cap-nooverlay.png")); screen("nooverlay")
-    d.get("about:blank"); time.sleep(0.5); d.execute_script(PLAIN); time.sleep(0.8)
-    log(f"  plain page, no site CSS: {d.execute_async_script(RAF)}")
-    d.save_screenshot(str(OUT / "mac-cap-nocss.png")); screen("nocss")
-    got = size(d, 1000, 640); d.get(BASE + PAGES["root"]); time.sleep(2)
-    log(f"  site at {got}: {d.execute_async_script(RAF)}")
-    d.save_screenshot(str(OUT / "mac-cap-small.png")); screen("small")
 
 def system_dark(d):
     # Best effort: switch macOS to dark mode, open a fresh session, check the page follows.
@@ -149,7 +130,7 @@ def system_dark(d):
         if not st[5]:
             log("  the browser still reports a light system, so the switch did not take; skipped"); return
         bad(st[0] == "dark" and st[1] == "#0a0d0d", "page does not follow a dark system setting")
-        d2.save_screenshot(str(OUT / "mac-root-system-dark.png"))
+        shot(d2, "mac-root-system-dark.png")
     finally:
         d2.quit()
         subprocess.run(cmd[:-1] + ['tell application "System Events" to tell appearance preferences to set dark mode to false'], capture_output=True)
@@ -158,7 +139,7 @@ def main(_):
     d = driver()
     try:
         log("browser", d.capabilities.get("browserName"), d.capabilities.get("browserVersion"), "window", size(d, 1280, 900))
-        for name, fn in (("pages", pages), ("wide", wide), ("fallback", fallback), ("capture", capture)):
+        for name, fn in (("pages", pages), ("wide", wide), ("fallback", fallback)):
             section(name, fn, d)
     finally:
         d.quit()
