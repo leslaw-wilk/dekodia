@@ -76,6 +76,13 @@ def pages(d):
         rail = d.execute_script("return [...document.querySelectorAll('.section-rail a')].map(a => a.className || '-')")
         log(f"  rail={rail}"); bad(any("is-current" in c for c in rail), f"{key} rail")
         if key == "root":
+            d.execute_script("scrollTo(0, 0)"); time.sleep(0.8)
+            cv = d.execute_script("""const c = document.querySelector('#signal-canvas'), p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+              let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i] > 8) n++;
+              return [c.width, c.height, n, document.querySelector('#rotation-readout').textContent, matchMedia('(prefers-reduced-motion: reduce)').matches]""")
+            time.sleep(1); r2 = d.execute_script("return document.querySelector('#rotation-readout').textContent")
+            log(f"  hero canvas {cv[0]}x{cv[1]} painted={cv[2]} readout {cv[3]} -> {r2} reducedMotion={cv[4]}")
+            bad(cv[2] > 500, "hero canvas has nothing drawn")
             hit = d.execute_script("""const h = document.querySelector('h1'); h.scrollIntoView({block: 'center', behavior: 'instant'});
               const b = h.getBoundingClientRect(), s = getComputedStyle(h), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
               return [s.opacity, s.visibility, !!(e && e.closest('h1'))]""")

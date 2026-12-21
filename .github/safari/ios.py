@@ -33,6 +33,9 @@ def pick_iphone():
 def visit(udid, url, shot, wait):
     # openurl sometimes times out inside the simulator (NSPOSIXErrorDomain 60) before the page is
     # requested; retry, restarting Safari, and skip the page rather than end the run.
+    # A fresh Safari for every page: after several pages in one session the simulator's
+    # Safari stalls or its screenshots come out black.
+    sh("xcrun", "simctl", "terminate", udid, "com.apple.mobilesafari", check=False); time.sleep(2)
     for attempt in range(1, 4):
         try:
             r = subprocess.run(["xcrun", "simctl", "openurl", udid, url], capture_output=True, text=True, timeout=90)
@@ -60,9 +63,9 @@ def main():
     for scheme in ("light", "dark"):
         sh("xcrun", "simctl", "ui", udid, "appearance", scheme); time.sleep(2)
         for key, path in PAGES.items():
-            visit(udid, f"{BASE}{path}?probe=ios-{scheme}-{key}", f"ios-{key}-{scheme}.png", 25 if first else 8); first = False
+            visit(udid, f"{BASE}{path}?probe=ios-{scheme}-{key}", f"ios-{key}-{scheme}.png", 25 if first else 12); first = False
     for key, path in PAGES.items():
-        visit(udid, f"{BASE}nofonts/{path}?probe=ios-fallback-{key}", f"ios-{key}-fallback.png", 8)
+        visit(udid, f"{BASE}nofonts/{path}?probe=ios-fallback-{key}", f"ios-{key}-fallback.png", 12)
     # Best effort: JavaScript off. The screenshots show whether it took (no theme switch in the top bar).
     sh("xcrun", "simctl", "spawn", udid, "defaults", "write", "com.apple.mobilesafari", "WebKitJavaScriptEnabled", "-bool", "NO", check=False)
     sh("xcrun", "simctl", "spawn", udid, "defaults", "write", "com.apple.mobilesafari", "JavaScriptEnabled", "-bool", "NO", check=False)
