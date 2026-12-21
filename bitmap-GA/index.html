@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0d0d" />
+    <script>(function(){var t=null;try{t=localStorage.getItem("dk-theme")}catch(e){}if(t==="light"||(t!=="dark"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light"})()</script>
+    <meta name="description" content="bitmap-GA: genetic algorithms over binary bitmap genomes, catastrophic forgetting, quality-diversity and hybrid GA×NN feature masks, reported with their caveats and refutations." />
+    <title>bitmap-GA — Dekodia research</title>
+    <link rel="preload" href="../fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="../script.js" defer></script>
+  </head>
+  <body class="bga">
+    <div class="site-shell">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <header class="topbar">
+        <a class="wordmark" href="../index.html" aria-label="Dekodia home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>DEKODIA<span class="wordmark-suffix"> AB</span></span>
+        </a>
+        <nav class="primary-nav" aria-label="Sections">
+          <a href="#what">What it is</a>
+          <a href="#threads">Threads</a>
+          <a href="#laws">Laws</a>
+          <a href="#caveats">Caveats</a>
+          <a href="#reproduce">Reproduce</a>
+        </nav>
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme"><span aria-hidden="true">0</span><i aria-hidden="true"></i><span aria-hidden="true">1</span></button>
+        <a class="top-cta" href="../index.html#research">Back to Dekodia <span aria-hidden="true">↖</span></a>
+      </header>
+
+      <main id="main-content">
+        <section class="hero section-pad" id="top">
+          <div class="hero-copy">
+            <div class="eyebrow reveal"><span class="pulse-dot"></span> Research sandbox <span class="eyebrow-divider">/</span> Evolutionary computation</div>
+            <h1 class="reveal delay-1">bitmap<span>-GA</span></h1>
+            <p class="hero-sub reveal delay-1">Genetic algorithms over binary bitmaps, built to test whether an effect is real.</p>
+            <p class="hero-lede reveal delay-2">bitmap-GA covers genetic algorithms over binary "bitmap" genomes, catastrophic forgetting, quality-diversity search, and hybrid GA×neural-network methods. The core is pure numpy; torch appears only inside fitness functions. Comparisons are budget-matched against nulls, and negative results are reported next to the positive ones.</p>
+            <div class="hero-actions reveal delay-3">
+              <a class="button button-primary" href="#threads">Read the five threads <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#caveats">See the caveats <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-meta reveal delay-3">
+              <span class="meta-rule"></span>
+              <ul class="hero-facts">
+                <li>Four research arcs plus an elite re-evaluation study</li>
+                <li>Budget-matched nulls for the main comparisons</li>
+                <li>Refutations recorded alongside confirmations</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="hero-visual bga-figure" role="img" aria-label="Animated schematic: a single-bit-flip search evolves a bitmap toward a planted circle and square, next to random search given the same number of evaluations">
+            <div class="visual-topline"><span>FIG. 01 / BITMAP SEARCH</span><span class="live-indicator"><i></i> LIVE RUN</span></div>
+            <div class="genome" aria-hidden="true">
+              <div class="genome-grid" id="genome-grid"></div>
+              <div class="genome-meters">
+                <div class="genome-meter"><span>EVOLVED</span><i><b id="genome-fit-bar"></b></i><strong id="genome-fit">0.50</strong></div>
+                <div class="genome-meter is-null"><span>RANDOM / SAME BUDGET</span><i><b id="genome-null-bar"></b></i><strong id="genome-null">0.50</strong></div>
+              </div>
+              <div class="method-legend"><span><i class="legend-target"></i> PLANTED PATTERN</span><span><i class="legend-key"></i> EVOLVED BIT</span><span><i class="legend-raw"></i> NULL</span></div>
+            </div>
+            <div class="visual-footer"><span>SINGLE-BIT-FLIP SEARCH / SCHEMATIC</span><span>EVALS <b id="genome-evals">0000</b></span></div>
+          </div>
+
+          <div class="hero-caption">NULL / SEARCH / EVIDENCE</div>
+        </section>
+
+        <section class="intro-strip section-pad reveal">
+          <p>An effect is only as real as its null.<br /><span>The main comparisons run against one, on the same budget.</span></p>
+          <div class="strip-coordinates"><span>NUMPY CORE</span><span>SHA-256 PINS</span><span class="coordinate-mark">●</span></div>
+        </section>
+
+        <section class="bga-about section-pad" id="what">
+          <div class="bga-about-copy reveal">
+            <span class="section-kicker">01 / WHAT IT IS</span>
+            <h2>A research instrument,<br /><em>not a library.</em></h2>
+            <p class="bga-lede">bitmap-GA is a research instrument for deciding whether a measured effect is real. The genetic algorithm is the search substrate. It is not a general-purpose GA library, and it is not part of any trading system. Nothing on this page is investment advice.</p>
+            <p class="bga-note"><span>SCOPE</span>Most findings come from synthetic tasks with planted structure. A check on real data (scikit-learn digits) transferred the identity, proxy and inflation results. The promoted memetic seam was inert there unless proposals were starved (see <a href="#caveats">Caveats</a>).</p>
+          </div>
+          <div class="bga-about-method reveal delay-1">
+            <p class="bga-label">THE HOUSE METHOD</p>
+            <div class="steps">
+              <div class="step"><span>01</span><div><h3>Budget-matched nulls</h3><p>Random genomes or random masks get the same evaluation budget as the evolved method.</p></div><b>→</b></div>
+              <div class="step"><span>02</span><div><h3>Honest probes</h3><p>Held-out measurements are kept separate from anything selection sees.</p></div><b>→</b></div>
+              <div class="step"><span>03</span><div><h3>Paired arms</h3><p>Compared methods start from shared initial populations and shared seeds.</p></div><b>→</b></div>
+              <div class="step"><span>04</span><div><h3>Pre-registration</h3><p>Predictions are written down before the run, and confirmed and refuted predictions are both recorded.</p></div><b>→</b></div>
+              <div class="step"><span>05</span><div><h3>Deterministic provenance</h3><p>Results are re-derived from fixed seeds and checked against SHA-256 pins.</p></div><b>↗</b></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="threads section-pad" id="threads">
+          <div class="section-heading reveal">
+            <div><span class="section-kicker">02 / THREADS</span><h2>Five research<br /><em>threads.</em></h2></div>
+            <p>Each thread lists its findings first, then the qualifications or refutations the sources record for it.</p>
+          </div>
+
+          <div class="thread-list">
+            <article class="thread reveal">
+              <span class="thread-index">01</span>
+              <div class="thread-head">
+                <p class="thread-tag">Catastrophic forgetting · Jul 2026</p>
+                <h3>Forgetting is a representation artifact, and the archive is the cure</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>A bitmap template is a rank-1 sign-constrained classifier that holds roughly one pattern. Forgetting in this substrate comes from the single champion, not from task difficulty.</li>
+                  <li>MAP-Elites gives distributed memory. About 18% of the population still carries strain A after training on B and C (recovery 0.99). The archive itself is load-bearing.</li>
+                  <li>Under destructive interference, the vanilla champion's retention of strain A falls from 1.000 to 0.605 AUC.</li>
+                  <li>In the mitigation ladder, replay outperforms EWC (+0.390 against +0.195). EWC needs the true model-sampled Fisher to work well.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Refuted here:</strong> fitness sharing as a memory mechanism; over-rehearsal; evolved deep two-layer bitmaps (they lose to flat one-layer ones).</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">02</span>
+              <div class="thread-head">
+                <p class="thread-tag">Hybrid GA × NN feature masks · Jul 2026 onward</p>
+                <h3>A GA picks which features a small MLP trains on</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>The gain comes from which features are selected, not how many. A density-matched null rejects the difference at 4.5σ.</li>
+                  <li>Under heavy selection, proxy noise looks like a search limit. Fixing the proxy let the evolved mask beat the ground-truth oracle mask at small training sizes.</li>
+                  <li>The advantage is attributed to selected trainer-steering: specific features that steer a small-sample trainer, not a generic regulariser. It does not survive more data.</li>
+                  <li>An honest memetic refinement phase recovers 89% of the god-level steering at n = 128, for about a third of the GA budget. The full honest pipeline reaches about 86% of the illegal bound.</li>
+                  <li>The density frontier is a plateau. Quality stays flat across 24 to 51 features, with a falloff knee near 8 of the 16 true features.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Qualified:</strong> with each mask's best regularised trainer, the oracle mask beats the GA champion by 0.034 AUC at n = 64 (none of 30 seeds favours the champion). A size-matched univariate filter or lasso keeps better features (+0.018 at n = 64). On an interaction-only task, a random forest cut at the GA's size scores higher (+0.112 at n = 256).</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">03</span>
+              <div class="thread-head">
+                <p class="thread-tag">Retina ceiling and XOR · Jul 2026</p>
+                <h3>The ceiling was weight quantization, not linearity</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>On the circle-versus-square retina task, a single evolved template plateaus at about 0.70 to 0.77 AUC.</li>
+                  <li>Eight binary-weight templates, with raw scores feeding a fitted real readout, reach 0.995. A raw-pixel ridge reference scores 1.000, so the task is linearly solvable.</li>
+                  <li>Binarizing the embedding costs 0.035 AUC on this linear task (0.960 against 0.995).</li>
+                  <li>On XOR-of-regions, a task that is linear-dead by construction, every linear route sits at chance (0.489 to 0.509). A quantile-bank binarized embedding reaches 1.000 in all three seeds. A random-feature null reaches 0.902.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Reading:</strong> real readouts win on linear tasks, and quantile binarization wins on nonlinear ones. On XOR, median-only binarization is structurally dead.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">04</span>
+              <div class="thread-head">
+                <p class="thread-tag">Basic-algorithm engine · Jul 2026, honest-N follow-up Dec 2026</p>
+                <h3>The engine's old defaults were its worst arm</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>A pre-registered two-tier study, with two external web fact-checks, tested the engine's own operators.</li>
+                  <li>The new defaults (uniform crossover, flat 1/L mutation) beat the original operators on every noiseless screening task. On LeadingOnes and both Jump tasks, it wins 10 of 10 seeds against 0 of 10.</li>
+                  <li>In a population GA, crossover does the valley-crossing on Jump, not bold mutation.</li>
+                  <li>The tournament-beats-truncation folklore under noise is refuted. UMDA dominates noisy fitness through implicit averaging.</li>
+                  <li>The memetic refinement seam was the one change promoted to the engine, with a +0.008 to +0.012 paired gain at every training size. The defaults were flipped to uniform crossover with a flat 1/L mutation rate, and the legacy behaviour is pinned byte-for-byte.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Continued:</strong> since 15 November 2026 the engine is its own line, tested in nine registered studies. See <a href="../bitmap-ga-engine/index.html">bitmap-ga-engine</a>.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">05</span>
+              <div class="thread-head">
+                <p class="thread-tag">Elite re-evaluation under noise · 2026</p>
+                <h3>Whether to re-evaluate elites depends on the noise model</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>Under unbiased posterior Gaussian noise, re-evaluating elites is the defence. Inheriting cached scores loses: −4.60 true bits at σ = 4 (caching wins 1 of 10 seeds), −28.50 at σ = 16, and −52.50 on LeadingOnes (0 of 10).</li>
+                  <li>Under destructive prior bit-flip noise on LeadingOnes, inheriting cached scores wins by +19.4 (10 of 10 seeds). On OneMax the sign does not flip (−6.3, 0 of 10). These prior-noise records predate a later change to the selection tie-break. Re-run at 30 seeds on the current code, three of the four prior-noise cells keep their direction and the fourth comes out at exactly zero.</li>
+                  <li>Follow-up shape studies point to destruction and the upper tail of the noise as the candidate account. The mechanism is not identified, and the evidence comes from synthetic landscapes and one engine.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Guidance by noise type, not a rule.</strong> Inheritance remains a free saving of about 6% of evaluations wherever fitness is deterministic or cached.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="laws section-pad" id="laws">
+          <div class="laws-copy reveal">
+            <span class="section-kicker">03 / LAWS</span>
+            <h2>Recurring<br /><em>laws.</em></h2>
+            <p class="method-lede">Several results recur across the arcs. Each one carries its scope.</p>
+          </div>
+          <ol class="steps law-list reveal delay-1">
+            <li class="step"><span>01</span><div><h3>Identity beats architecture and sparsity, against random nulls.</h3><p>Evolved masks and template sets beat random nulls at every density and on every task tested. Against standard selectors reading the same labelled rows, the GA's picks do not win under a tuned trainer. The GA beats those selectors only under its own unregularised trainer (by 0.03 to 0.04). See the hybrid-arc qualifications.</p></div><b>→</b></li>
+            <li class="step"><span>02</span><div><h3>Proxy honesty is load-bearing.</h3><p>Under heavy selection, proxy noise can masquerade as a search limit. Never let selection see one fixed split. Reduce per-decision variance before adding search budget, and give promotion its own re-evaluation under noisy fitness.</p></div><b>→</b></li>
+            <li class="step"><span>03</span><div><h3>Quality-diversity buys breadth and insurance, not peak performance.</h3><p>This held three times in the sandbox. The exception is representational collapse, as in the forgetting study, where the archive is the cure.</p></div><b>→</b></li>
+            <li class="step"><span>04</span><div><h3>Quantile banks beat median-only binarization on the nonlinear task.</h3><p>On XOR-of-regions, the quantile bank reaches 1.000 and median-only reaches 0.509. On the linear retina task, the fitted real readout beat binarization. The quantile bank has not been run on that task.</p></div><b>→</b></li>
+            <li class="step"><span>05</span><div><h3>The noise model decides the elite-inheritance answer.</h3><p>Do not quote an unconditional form of this result.</p></div><b>→</b></li>
+            <li class="step"><span>06</span><div><h3>For quant-style reading:</h3><p>a result of the form "the evolved set beats the known-true model" at small sample size is more likely a trainer artifact than new information about the world. Test it by scaling the data, not by re-running the search.</p></div><b>↗</b></li>
+          </ol>
+        </section>
+
+        <section class="caveats section-pad" id="caveats">
+          <div class="section-heading reveal">
+            <div><span class="section-kicker">04 / CAVEATS</span><h2>Caveats kept<br /><em>on the page.</em></h2></div>
+            <p>These are the results the sandbox marks as weaker than the headline numbers.</p>
+          </div>
+
+          <div class="caveat-block reveal">
+            <div class="caveat-head"><span class="bga-label">A / HONEST-N</span><h3>The honest-N check</h3></div>
+            <div class="caveat-body">
+              <p>The hybrid mask headline was first measured on three seeds. Re-running the same deterministic pipeline on 30 pre-registered seeds gives smaller effects.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">n_train</th>
+                      <th scope="col">Committed (3 seeds)</th>
+                      <th scope="col">30 seeds, mean [95% CI]</th>
+                      <th scope="col">Positive seeds</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">48</th><td>+0.0507</td><td>+0.0273 [+0.0161, +0.0385]</td><td>25 / 30</td></tr>
+                    <tr><th scope="row">64</th><td>+0.0247</td><td>+0.0139 [+0.0056, +0.0222]</td><td>24 / 30</td></tr>
+                    <tr><th scope="row">128</th><td>+0.0031</td><td>−0.0030 [−0.0067, +0.0007]</td><td>13 / 30</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The beats-oracle effect is real but about 40% smaller at n = 64, and it is gone at n = 128. The committed numbers are correct for those seeds. The project's own framing is that the earlier levels were seed-lucky.</p>
+            </div>
+          </div>
+
+          <div class="caveat-block reveal">
+            <div class="caveat-head"><span class="bga-label">B / LIMITS</span><h3>Other limits</h3></div>
+            <div class="caveat-body">
+              <ul class="bga-list">
+                <li><strong>Regularisation reverses the hybrid headline.</strong> Under per-mask tuned regularisation, the oracle mask beats the GA champion. The advantage is tied to an unregularised trainer.</li>
+                <li><strong>Small training sizes only.</strong> The phenomenon disappears after one doubling of training data. It probes the trainer and is not a recipe for a practitioner with more labels.</li>
+                <li><strong>Real data is a partial check.</strong> The scikit-learn digits check transferred the identity, proxy and inflation results, but the memetic seam was inert without proposal starvation.</li>
+                <li><strong>Elite re-evaluation is conditional.</strong> The candidate account is keyed to destruction and to the upper tail of the noise. It is not a general rule.</li>
+                <li><strong>Small seed counts flatter.</strong> The basic arc's own standing warning is that three seeds overstate effects. Its tables are kept with that label.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="caveat-block reveal">
+            <div class="caveat-head"><span class="bga-label">C / REFUTED</span><h3>Refutations kept on record</h3></div>
+            <div class="caveat-body">
+              <p>These are closed unless new evidence appears. They are listed so they are not re-run by accident.</p>
+              <ul class="bga-list">
+                <li>Evolved deep two-layer bitmaps, which lose to flat one-layer bitmaps.</li>
+                <li>The retina periphery-weighting hypothesis. No importance prior can fix sign-constrained weights.</li>
+                <li>Descriptor alignment as the ingredient that makes quality-diversity work.</li>
+                <li>Fitness sharing as a memory mechanism.</li>
+                <li>Over-rehearsal in continual learning.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="closing section-pad" id="reproduce">
+          <div class="closing-orb" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="section-kicker reveal">05 / REPRODUCE</span>
+          <h2 class="reveal delay-1">Re-derived from<br /><em>fixed seeds.</em></h2>
+          <p class="reveal delay-2">Experiments are Python scripts run from the repository root. Each arc's results are regenerated by its matching example script. The test suites pin the engine's operators and each study's reproduction values. The result logs and plots are not part of this page.</p>
+          <a class="button button-primary reveal delay-3" href="../index.html#research">Back to Dekodia research <span aria-hidden="true">↖</span></a>
+          <a class="text-link closing-link reveal delay-3" href="../bitmap-ga-engine/index.html">Next: the engine's registered studies <span aria-hidden="true">→</span></a>
+          <div class="closing-note">The project is proprietary. The source code is not included on this site.</div>
+        </section>
+      </main>
+
+      <footer class="footer section-pad">
+        <a class="wordmark" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>DEKODIA<span class="wordmark-suffix"> AB</span></span></a>
+        <span class="footer-description">Research notes on an evolutionary-computation sandbox.<br />Not investment advice.</span>
+        <span class="copyright">© 2026 Leslaw Wilk. All rights reserved.</span>
+        <a class="back-top" href="#top">BACK TO TOP ↑</a>
+      </footer>
+    </div>
+  </body>
+</html>

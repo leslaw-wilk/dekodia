@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0d0d" />
+    <script>(function(){var t=null;try{t=localStorage.getItem("dk-theme")}catch(e){}if(t==="light"||(t!=="dark"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light"})()</script>
+    <meta name="description" content="bitmap-ga-engine: a NumPy-only genetic-algorithm engine over bitmap genomes, and nine registered studies of its compact-GA restart rules, reported with their limits." />
+    <title>bitmap-ga-engine — Dekodia research</title>
+    <link rel="preload" href="../fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../bitmap-GA/styles.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="../script.js" defer></script>
+    <script src="engine.js" defer></script>
+  </head>
+  <body class="bga bge">
+    <div class="site-shell">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <header class="topbar">
+        <a class="wordmark" href="../index.html" aria-label="Dekodia home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>DEKODIA<span class="wordmark-suffix"> AB</span></span>
+        </a>
+        <nav class="primary-nav" aria-label="Sections">
+          <a href="#what">What it is</a>
+          <a href="#method">Method</a>
+          <a href="#studies">Studies</a>
+          <a href="#advice">Advice</a>
+          <a href="#caveats">Caveats</a>
+        </nav>
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme"><span aria-hidden="true">0</span><i aria-hidden="true"></i><span aria-hidden="true">1</span></button>
+        <a class="top-cta" href="../index.html#research">Back to Dekodia <span aria-hidden="true">↖</span></a>
+      </header>
+
+      <main id="main-content">
+        <section class="hero section-pad" id="top">
+          <div class="hero-copy">
+            <div class="eyebrow reveal"><span class="pulse-dot"></span> Research engine <span class="eyebrow-divider">/</span> Evolutionary computation</div>
+            <h1 class="reveal delay-1">bitmap-GA<br /><span>engine</span></h1>
+            <p class="hero-sub reveal delay-1">The engine under bitmap-GA, and nine registered studies of its own defaults.</p>
+            <p class="hero-lede reveal delay-2">bitmap-ga-engine is a single-file genetic-algorithm engine over binary "bitmap" genomes that needs only NumPy. Since it became its own line in November 2026, its defaults have been tested in registered studies. Each study is frozen at a commit before it runs, runs only from a clean checkout of that commit, and is then replayed in full by an audit.</p>
+            <div class="hero-actions reveal delay-3">
+              <a class="button button-primary" href="#studies">Read the nine studies <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#advice">See what it advises <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-meta reveal delay-3">
+              <span class="meta-rule"></span>
+              <ul class="hero-facts">
+                <li>Nine registered studies, 16 November to 14 December 2026</li>
+                <li>More than a million cells, counted in fitness evaluations</li>
+                <li>Eight full replay audits passed; one defect disclosed</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="hero-visual bge-figure" role="img" aria-label="Animated schematic: a compact genetic algorithm's per-bit probabilities converge on a 32-bit OneMax task. When they converge without the best result improving, K doubles and the probabilities restart from one half.">
+            <div class="visual-topline"><span>FIG. 01 / FREQUENCY VECTOR</span><span class="live-indicator"><i></i> LIVE RUN</span></div>
+            <div class="cga" aria-hidden="true">
+              <div class="cga-readout">
+                <span>K <b id="cga-k">4</b></span>
+                <span>RESTARTS <b id="cga-restarts">0</b></span>
+                <span>BEST <b id="cga-best">00/32</b></span>
+              </div>
+              <div class="cga-plot" id="cga-plot"></div>
+              <div class="cga-champion" id="cga-champion"></div>
+              <p class="cga-event" id="cga-event">SEARCHING</p>
+              <div class="method-legend"><span><i class="legend-key"></i> P(BIT = 1)</span><span><i class="legend-raw"></i> DRIFTING TO 0</span><span><i class="legend-champ"></i> CHAMPION BIT</span></div>
+            </div>
+            <div class="visual-footer"><span>COMPACT GA, CONVERGENCE RESTARTS / SCHEMATIC</span><span>EVALS <b id="cga-evals">0000</b></span></div>
+          </div>
+
+          <div class="hero-caption">FREEZE / RUN / REPLAY</div>
+        </section>
+
+        <section class="intro-strip section-pad reveal">
+          <p>A study is frozen before it runs.<br /><span>Its run binds the commit's bytes, and an audit replays it in full.</span></p>
+          <div class="strip-coordinates"><span>NUMPY ONLY</span><span>REGISTERED RUNS</span><span class="coordinate-mark">●</span></div>
+        </section>
+
+        <section class="bga-about section-pad" id="what">
+          <div class="bga-about-copy reveal">
+            <span class="section-kicker">01 / WHAT IT IS</span>
+            <h2>The engine,<br /><em>tested on itself.</em></h2>
+            <p class="bga-lede">Everything that varies between experiments, from fitness to operators, is injected. The engine owns only the population and the evolve loop. Fitness functions may use any library inside; the engine itself needs NumPy alone.</p>
+            <p class="bga-lede">It also carries a family of compact GAs. A compact GA keeps no population. It keeps one probability per bit, samples genomes from those probabilities, and moves each probability toward the better samples in steps of size 1/K. The studies' baseline, CentredRankCGA, ranks λ samples per generation. By default, when every probability has converged and the best result has not improved, it doubles K and starts again from one half, keeping the champion. Most of the registered studies test that restart rule against alternatives.</p>
+            <p class="bga-note"><span>SCOPE</span>All evidence on this page comes from synthetic benchmark tasks (OneMax, LeadingOnes, Jump and deceptive traps) and is counted in fitness evaluations, not in time. See <a href="#caveats">Caveats</a>.</p>
+          </div>
+          <div class="bga-about-method reveal delay-1">
+            <p class="bga-label">WHAT THE ENGINE PROVIDES</p>
+            <div class="steps">
+              <div class="step"><span>01</span><div><h3>A null matched to spend</h3><p>Best-of-N random search gets the evaluations the search actually spent, including a partial final batch.</p></div><b>→</b></div>
+              <div class="step"><span>02</span><div><h3>Paired arms</h3><p>Compared methods can share initial populations per seed. Results are paired differences and win counts, resumable cell by cell.</p></div><b>→</b></div>
+              <div class="step"><span>03</span><div><h3>Fresh promotion under noise</h3><p>Candidates are rescored on one common fresh draw instead of trusting their historical maxima.</p></div><b>→</b></div>
+              <div class="step"><span>04</span><div><h3>Strict experiments</h3><p>An immutable run specification, with separate fitness, probe, validation and assessment streams. The frozen nominee is assessed on an independent stream.</p></div><b>→</b></div>
+              <div class="step"><span>05</span><div><h3>Pinned determinism</h3><p>SHA-256 golden pins check selected trajectories. They are regression samples, not a guarantee that every trajectory is unchanged.</p></div><b>↗</b></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="laws section-pad" id="method">
+          <div class="laws-copy reveal">
+            <span class="section-kicker">02 / METHOD</span>
+            <h2>How a study<br /><em>is registered.</em></h2>
+            <p class="method-lede">Every study takes the same path from draft to decision. Its reading is a label the protocol defines in advance, and the engine changes only by a separate decision.</p>
+          </div>
+          <ol class="steps law-list reveal delay-1">
+            <li class="step"><span>01</span><div><h3>Draft the protocol.</h3><p>The protocol names the tasks, arms, seeds, budgets and decision margins before anything is run.</p></div><b>→</b></li>
+            <li class="step"><span>02</span><div><h3>Freeze.</h3><p>The protocol is frozen at a commit and recorded by its SHA-256 digest. Later commits may not touch the files it binds.</p></div><b>→</b></li>
+            <li class="step"><span>03</span><div><h3>Run from a clean checkout.</h3><p>A registered run binds the bytes of its freeze commit and runs only from a clean checkout of it, so later engine changes never break it. A resumed run needs an identical manifest and an intact record checksum.</p></div><b>→</b></li>
+            <li class="step"><span>04</span><div><h3>Replay in full.</h3><p>A full replay audit re-runs the cells and checks each one against its record.</p></div><b>→</b></li>
+            <li class="step"><span>05</span><div><h3>Read against a margin.</h3><p>Comparisons are ratios of expected running time (ERT), judged against a margin such as a factor of 1.10. Rows are classed better, worse, within or unresolved, and the study's reading is a named label, such as <code>default_supported_at (3 of 4)</code>.</p></div><b>→</b></li>
+            <li class="step"><span>06</span><div><h3>Decide separately.</h3><p>Nothing changes because a study ran. Across the nine studies the default and its pins have not moved; new controllers were added as opt-in.</p></div><b>↗</b></li>
+          </ol>
+        </section>
+
+        <section class="threads section-pad" id="studies">
+          <div class="section-heading reveal">
+            <div><span class="section-kicker">03 / STUDIES</span><h2>Nine registered<br /><em>studies.</em></h2></div>
+            <p>In date order. Each lists what the study found, then the limit or decision it records. A ratio below 1 means fewer evaluations than the arm it is compared with.</p>
+          </div>
+
+          <dl class="bge-glossary reveal">
+            <div><dt>L16</dt><dd>CentredRankCGA at λ = 16 with its default convergence restarts</dd></div>
+            <div><dt>R</dt><dd>The stagnation-restart rule, <code>StagnationRestart(window_factor=2)</code>; R16s at λ = 16</dd></div>
+            <div><dt>N1, N2, N3</dt><dd>Controllers nominated by an offline search over controller programs</dd></div>
+            <div><dt>N3c</dt><dd><code>CappedPatienceRestart</code>: N3 with K capped at the engine's limit of 2<sup>52</sup></dd></div>
+            <div><dt>R+F</dt><dd>The stagnation rule with N1's plateau freeze switched on</dd></div>
+            <div><dt>ERT</dt><dd>Expected running time: all evaluations, misses included, over the hits</dd></div>
+            <div><dt>jump4_80</dt><dd>A Jump task with a gap of 4 at length 80; trap4_12 is three four-bit traps</dd></div>
+          </dl>
+          <figure class="ratio-fig reveal" style="--band-a: 75.54%; --band-b: 80.15%; --one: 77.84%;">
+            <div class="ratio-head"><span>FIG. 02</span><span>Headline cost ratio of each study, log scale</span><span class="ratio-key"><span><i class="is-better"></i>below 0.91</span><span><i class="is-mixed"></i>overlaps 0.91–1.10</span><span><i class="is-worse"></i>above 1.10</span></span></div>
+            <ol class="ratio-rows">
+              <li class="ratio-row"><span class="ratio-n">01</span><span class="ratio-what"><b>L16 against four baselines</b><small>noisy conditions</small></span><span class="ratio-track is-text">counts only: L16 better than UMDA and CRcGA in 9 of 18, RLS and the EA worse than L16 in 34 of 36</span><span class="ratio-val">no ratio</span></li>
+              <li class="ratio-row"><span class="ratio-n">02</span><span class="ratio-what"><b>K × 2 ÷ L16</b><small>single-peak tasks</small></span><span class="ratio-track" aria-hidden="true"><i class="is-worse" style="--a: 86.83%; --b: 93.24%;"></i></span><span class="ratio-val">1.45–1.89</span></li>
+              <li class="ratio-row"><span class="ratio-n">03</span><span class="ratio-what"><b>R16s ÷ L16</b><small>jump4_80, jump5_80</small></span><span class="ratio-track" aria-hidden="true"><i class="is-better" style="--a: 42.30%; --b: 47.91%;"></i></span><span class="ratio-val">0.23–0.29</span></li>
+              <li class="ratio-row"><span class="ratio-n">04</span><span class="ratio-what"><b>N1 ÷ R16s</b><small>jump4_112, jump5_112</small></span><span class="ratio-track" aria-hidden="true"><i class="is-better" style="--a: 44.32%; --b: 57.99%;"></i></span><span class="ratio-val">0.25–0.44</span></li>
+              <li class="ratio-row"><span class="ratio-n">05</span><span class="ratio-what"><b>rule ÷ default</b><small>jump5_144 at λ 16, 32; LeadingOnes at λ 8</small></span><span class="ratio-track" aria-hidden="true"><i class="is-better" style="--a: 5.40%; --b: 9.81%;"></i><i class="is-mixed" style="--a: 79.93%; --b: 80.80%;"></i></span><span class="ratio-val">0.05–0.06, 1.09–1.13</span></li>
+              <li class="ratio-row"><span class="ratio-n">06</span><span class="ratio-what"><b>nominees ÷ R16s</b><small>jump4_120, jump5_120</small></span><span class="ratio-track" aria-hidden="true"><i class="is-better" style="--a: 45.27%; --b: 61.56%;"></i></span><span class="ratio-val">0.26–0.51</span></li>
+              <li class="ratio-row"><span class="ratio-n">07</span><span class="ratio-what"><b>N3 ÷ R</b><small>gap tasks and the trap</small></span><span class="ratio-track" aria-hidden="true"><i class="is-better" style="--a: 42.30%; --b: 64.67%;"></i></span><span class="ratio-val">0.23–0.58</span></li>
+              <li class="ratio-row"><span class="ratio-n">08</span><span class="ratio-what"><b>N1 ÷ R</b><small>gap tasks, no caps</small></span><span class="ratio-track" aria-hidden="true"><i class="is-better" style="--a: 34.99%; --b: 59.58%;"></i></span><span class="ratio-val">0.17–0.47</span></li>
+              <li class="ratio-row"><span class="ratio-n">09</span><span class="ratio-what"><b>N3c ÷ U; N3c ÷ R</b><small>12-bit trap; 12- and 16-bit traps</small></span><span class="ratio-track" aria-hidden="true"><i class="is-worse" style="--a: 89.66%; --b: 90.67%;"></i><i class="is-better" style="--a: 30.00%; --b: 45.30%;"></i></span><span class="ratio-val">1.63–1.70, 0.14–0.26</span></li>
+            </ol>
+            <div class="ratio-row ratio-axis" aria-hidden="true"><span class="ratio-n"></span><span class="ratio-what"></span><span class="ratio-ticks"><span style="--x: 5.40%;">0.05</span><span style="--x: 22.16%;">0.1</span><span style="--x: 44.32%;">0.25</span><span style="--x: 61.08%;">0.5</span><span style="--x: 77.84%;">1</span><span style="--x: 94.60%;">2</span></span><span class="ratio-val"></span></div>
+            <figcaption>Each row is the headline comparison its study reports: the first-named configuration's ERT, or mean evaluations, divided by the second's, as a range over the tasks or settings named. Below 1, the first needed fewer evaluations. The shaded band runs from 0.91 to 1.10, a factor of 1.10 either way, which several studies use as their guard. The rows differ in tasks, budgets and baselines, so they are not comparable effect sizes. The 09 range against R comes from R's 3.84 to 7.23 times N3c's mean evaluations.</figcaption>
+          </figure>
+
+          <div class="thread-list">
+            <article class="thread reveal">
+              <span class="thread-index">01</span>
+              <div class="thread-head">
+                <p class="thread-tag">baselines-v1 · frozen 16 Nov 2026 · 31,104 cells</p>
+                <h3>Under noise, the compact GA holds up against standard baselines</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>L16 against CRcGA, UMDA, RLS and the (1+1) EA, on OneMax, LeadingOnes and a deceptive task at n = 256, with and without noise.</li>
+                  <li>L16 was decided better than both UMDA and CRcGA in 9 of the 18 noisy conditions.</li>
+                  <li>RLS and the (1+1) EA were decided worse than L16 in 34 of the 36 noisy rows.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Against it:</strong> without noise, RLS and the EA were both better on LeadingOnes at 39,872 evaluations (+0.378 and +0.180), and the EA on the deceptive task at the two larger caps (+0.025). The reading was to continue the compact-GA line.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">02</span>
+              <div class="thread-head">
+                <p class="thread-tag">k-restart-v1 · frozen 18 Nov 2026 · 41,920 cells</p>
+                <h3>A doubled starting K helps on some gaps, costs on single peaks, and the default stays</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>K × 2 was better on jump4_96 and jump5_96 at every budget, and worse on jump3_96 and jump4_192 below the cap.</li>
+                  <li>On the single-peak tasks, K × 2 cost 1.45 to 1.89 times L16's ERT.</li>
+                  <li>The budget-restart schedule beat K × 2 only on jump5_96.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Disclosed:</strong> the audit's analysis step failed on a defect in its own code. A disclosed supplement recomputes it.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">03</span>
+              <div class="thread-head">
+                <p class="thread-tag">reactive-k-v1 · frozen 18 Nov 2026 · 40,000 cells</p>
+                <h3>A hand-written stagnation rule cuts the cost on gap tasks</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>R16s needed 0.29 and 0.23 times L16's ERT on jump4_80 and jump5_80.</li>
+                  <li>Its observed ERT was at most 5% above L16's on the single-peak tasks, against a guard of 25%.</li>
+                  <li>The searched nominee needed 0.62 and 0.35 times R16s's ERT on the same two tasks. It was within a factor of 1.1 on two tasks, unresolved on four and worse on none.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Scope:</strong> the reading concerns that one nominee, not the search method. The budget schedule stayed ahead of the rule on jump5_80.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">04</span>
+              <div class="thread-head">
+                <p class="thread-tag">reactive-k-v2 · frozen 25 Nov 2026 · 96,000 cells</p>
+                <h3>The search procedure is not shown to beat the rule, and the cap can hide effects</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>Three independent searches each nominated a controller, assessed against R16s on held-out sizes. Reading: <code>method_harms (1 adds, 2 harms)</code>.</li>
+                  <li>N1 needed 0.44 and 0.25 times R16s's ERT on jump4_112 and jump5_112. N2 and N3 were each worse on at least two tasks.</li>
+                  <li>On jump4_112, R16s needed 0.81 times L16's ERT at the cap and 0.18 times at eight times the cap (<code>cap_misstates</code>).</li>
+                </ul>
+                <p class="thread-verdict"><strong>Decision:</strong> the searched controllers stayed study artefacts, and the default was unchanged.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">05</span>
+              <div class="thread-head">
+                <p class="thread-tag">reactive-k-v3 · frozen 26 Nov 2026 · 144,000 cells</p>
+                <h3>The rule qualifies as a default at λ = 16 and 32, but not at λ = 8</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>Counted in evaluations, the stagnation rule was fit to be the default restart rule at three of four settings (<code>default_supported_at (3 of 4)</code>).</li>
+                  <li>At λ = 8 its ERT on the two LeadingOnes tasks was 1.09 and 1.13 times the default's. The upper ends of their intervals (1.143 and 1.188) exceed the 1.10 guard.</li>
+                  <li>N1 added to the rule on sizes it had never run on.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Decision (28 Nov):</strong> the default stays, and the stagnation rule is opt-in at λ ≥ 16.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">06</span>
+              <div class="thread-head">
+                <p class="thread-tag">reactive-k-v4 · run 29 Nov 2026 · 64,000 cells</p>
+                <h3>Searched controllers beat the rule on two gap tasks</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>Reading: <code>method_adds (3 adds)</code>, on a panel no candidate had run.</li>
+                  <li>Each nominee needed 0.43 to 0.51 times R16s's evaluations on jump4_120 and 0.26 to 0.39 times on jump5_120.</li>
+                  <li>On OneMax and LeadingOnes each was within a factor of 1.10, and no row was worse.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Decision:</strong> N3 became the opt-in controller <code>PatienceRestart</code>. Natively it costs 1.004 to 1.018 times R16s's search time per evaluation.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">07</span>
+              <div class="thread-head">
+                <p class="thread-tag">reactive-k-v5 · run 1 Dec 2026 · 162,000 cells</p>
+                <h3>The gains transfer to new tasks, and N1 and N3 split by family</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>Nine tasks no earlier study ran, at λ = 8, 16 and 32. N3 was better than R on all four gap tasks and on the trap at every setting (ratios 0.23 to 0.58), and worse on none.</li>
+                  <li>N1 was better than R on the gap tasks with larger gains (0.18 to 0.48), with no gain shown on the trap.</li>
+                  <li>Head to head, N1 needed fewer evaluations on the gap tasks and N3 about a quarter of N1's on the trap. Neither dominates.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Faults:</strong> in 2 of the 6,000 N3 runs on the trap, K grew until the update fell below floating-point resolution. The engine refused it, and each run is charged as a miss. Two opt-in classes followed: <code>CappedPatienceRestart</code> (N3c) and <code>PlateauFreezeRestart</code> (N1).</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">08</span>
+              <div class="thread-head">
+                <p class="thread-tag">gap-ablation-v1 · run 10 Dec 2026 · 356,400 cells</p>
+                <h3>On gap tasks, N1's plateau freeze alone carries the gain</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>No caps, fresh seeds. N1 needed 0.17 to 0.47 times R's ERT on the gap tasks at λ = 8, 16 and 32.</li>
+                  <li>The freeze alone (R+F) stayed within 1.019 to 1.067 times N1's ERT on every gap row at λ = 16 and 32 (<code>freeze_suffices</code>).</li>
+                  <li>The short windows alone fell short at every λ: R+W needed 1.31 to 1.57 times N1's ERT on 9 of the 12 rows (<code>windows_short</code>).</li>
+                </ul>
+                <p class="thread-verdict"><strong>Limits:</strong> on LeadingOnes, N1 and R+W cost more than R by an amount the study does not bound; for R+F it neither showed a cost nor bounded one. Why the freeze helps is not established.</p>
+              </div>
+            </article>
+
+            <article class="thread reveal">
+              <span class="thread-index">09</span>
+              <div class="thread-head">
+                <p class="thread-tag">advice-check-v1 · run 14 Dec 2026 · 110,200 cells</p>
+                <h3>On short traps, N3c beats the rule but not a uniform sampler</h3>
+              </div>
+              <div class="thread-body">
+                <ul>
+                  <li>R's mean evaluations were 4.03 and 3.84 times N3c's on 12-bit traps, 7.23 and 7.14 times at 16 bits, and at least 6.08 and 6.51 times at 20 bits (λ = 16 and 32).</li>
+                  <li>Against an independent uniform sampler the reading is <code>unclear</code>. At 12 bits the sampler needed fewer evaluations: N3c's mean was 1.63 and 1.70 times the sampler's.</li>
+                  <li>R+F's cost on LeadingOnes is at most 1.039 and 1.042 times R's (<code>cost_at_most_1.10</code>), with no direction shown.</li>
+                </ul>
+                <p class="thread-verdict"><strong>Status:</strong> the run made all its cells with no fault, and its audit passed. It proposes a rewording of the advice, which has not been decided; the advice below is as recorded.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="advice section-pad" id="advice">
+          <div class="section-heading reveal">
+            <div><span class="section-kicker">04 / ADVICE</span><h2>What it advises,<br /><em>by task family.</em></h2></div>
+            <p>The advice as recorded on 10 December 2026, for λ ≥ 16. The default stays CentredRankCGA's convergence restarts, and no pin moves.</p>
+          </div>
+
+          <div class="advice-grid">
+            <article class="advice-card reveal">
+              <span class="bga-label">A / GAP-LIKE (JUMP)</span>
+              <h3>The freeze alone, R+F</h3>
+              <p>Within 1.019 to 1.067 times N1's ERT on the four gap tasks at λ = 16 and 32, where N1 needs 0.17 to 0.47 times R's. Unlike N1, it showed no cost on LeadingOnes, and advice-check-v1 later bounded that cost at 1.039 and 1.042 times R's.</p>
+              <p class="advice-limit"><strong>Limit:</strong> why the freeze helps is not established.</p>
+            </article>
+            <article class="advice-card reveal delay-1">
+              <span class="bga-label">B / DECEPTIVE TRAPS</span>
+              <h3>CappedPatienceRestart, N3c</h3>
+              <p>N3 needed 0.24 to 0.26 times R's ERT on trap4_12 at λ = 8, 16 and 32, and R needed about 4 to 7 times N3c's evaluations on traps of 12 to 20 bits.</p>
+              <p class="advice-limit"><strong>Limit:</strong> a uniform random sampler needed fewer evaluations at 12 bits, and after its first phases N3c's search is that sampler's. On a long trap, random search is a candidate too.</p>
+            </article>
+            <article class="advice-card reveal delay-2">
+              <span class="bga-label">C / LADDER OR UNKNOWN</span>
+              <h3>The stagnation rule, R</h3>
+              <p>N1 and R+W cost more than R on leadingones104 at all three λ. On the trap and on OneMax, every rule arm's cost against R stayed below a factor of 1.10.</p>
+              <p class="advice-limit"><strong>Limit:</strong> no ranking was measured for a task of unknown family. R is the chosen fallback.</p>
+            </article>
+          </div>
+          <p class="bga-note advice-note reveal"><span>FEW INSTANCES</span>Each family rests on few tasks: the gap result on four Jump tasks, the registered trap result on trap4_12 alone, and the ladder result on leadingones104 alone. Within λ ≥ 16 only λ = 16 and 32 were run.</p>
+        </section>
+
+        <section class="caveats section-pad" id="caveats">
+          <div class="section-heading reveal">
+            <div><span class="section-kicker">05 / CAVEATS</span><h2>Caveats kept<br /><em>on the page.</em></h2></div>
+            <p>The limits the studies record next to their own results, kept beside the headline numbers.</p>
+          </div>
+
+          <div class="caveat-block reveal">
+            <div class="caveat-head"><span class="bga-label">A / SCOPE</span><h3>What the evidence covers</h3></div>
+            <div class="caveat-body">
+              <ul class="bga-list">
+                <li><strong>Synthetic tasks only.</strong> OneMax, LeadingOnes, Jump, deceptive traps and noisy OneMax. None of the nine studies uses real data.</li>
+                <li><strong>Counted in evaluations, not time.</strong> Time is measured only descriptively. On matched runs the stagnation rule's search took 8.8% to 10.3% longer than the default's, and the searched controllers, run as guarded programs, 8% to 29% longer per evaluation.</li>
+                <li><strong>Three population sizes.</strong> Only λ = 8, 16 and 32 were run, so "λ ≥ 16" means 16 and 32 tested and everything between and above them untested. The advice's evidence uses update multiplier 2.</li>
+                <li><strong>Caps can misstate.</strong> On jump4_112 the rule needed 0.81 times the default's ERT at the cap and 0.18 times at eight times the cap. The last two studies ran without caps.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="caveat-block reveal">
+            <div class="caveat-head"><span class="bga-label">B / TRAPS</span><h3>A uniform sampler is not ruled out</h3></div>
+            <div class="caveat-body">
+              <p>On trap4, advice-check-v1 ran the rule, N3c and an independent uniform sampler with replacement, at λ = 16 and 32.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Trap length</th>
+                      <th scope="col">R's evaluations / N3c's</th>
+                      <th scope="col">N3c's / sampler's</th>
+                      <th scope="col">Reading against sampler</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">12 bits</th><td>4.03, 3.84</td><td>1.63, 1.70</td><td>sampler better</td></tr>
+                    <tr><th scope="row">16 bits</th><td>7.23, 7.14</td><td>1.11, 1.10</td><td>not resolved</td></tr>
+                    <tr><th scope="row">20 bits</th><td>≥ 6.08, ≥ 6.51</td><td>1.006, 1.010</td><td>within 1.10, descriptive</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>After its first phases, N3c's search is a uniform sampler's. In an exploratory probe run in lockstep with a sampler on the same random numbers, no generation differed in any bit after phase 20 at 12 bits, 26 at 16 and 31 at 20. At 20 bits the interval ends are published as descriptive, and no direction rests on them.</p>
+            </div>
+          </div>
+
+          <div class="caveat-block reveal">
+            <div class="caveat-head"><span class="bga-label">C / DISCLOSED</span><h3>Defects and faults on the record</h3></div>
+            <div class="caveat-body">
+              <ul class="bga-list">
+                <li><strong>An audit defect.</strong> k-restart-v1's audit analysis step failed on a defect in its own code. A disclosed supplement recomputes it.</li>
+                <li><strong>K runaway.</strong> <code>PatienceRestart</code> faulted in 2 of 6,000 trap runs, each charged as a miss. <code>CappedPatienceRestart</code> covers that case.</li>
+                <li><strong>Nominees, not methods.</strong> The search procedure read <code>method_harms</code> in reactive-k-v2 and <code>method_adds</code> in reactive-k-v4. Each reading concerns its own nominees.</li>
+                <li><strong>Pins are samples.</strong> The golden pins check selected trajectories, not every possible one.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="closing section-pad" id="lineage">
+          <div class="closing-orb" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="section-kicker reveal">06 / LINEAGE</span>
+          <h2 class="reveal delay-1">From a sandbox<br /><em>to an engine.</em></h2>
+          <p class="reveal delay-2">The engine was extracted from the bitmap-GA research sandbox on 15 November 2026. bitmap-GA itself began inside a private research repository in July 2026. Its threads, laws and caveats are on their own page.</p>
+          <div class="closing-actions reveal delay-3">
+            <a class="button button-primary" href="../bitmap-GA/index.html">Read bitmap-GA <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="../index.html#research">Back to Dekodia research <span aria-hidden="true">↖</span></a>
+          </div>
+          <div class="closing-note">The engine is proprietary. The source code is not included on this site.</div>
+        </section>
+      </main>
+
+      <footer class="footer section-pad">
+        <a class="wordmark" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>DEKODIA<span class="wordmark-suffix"> AB</span></span></a>
+        <span class="footer-description">Research notes on a genetic-algorithm engine.<br />Not investment advice.</span>
+        <span class="copyright">© 2026 Leslaw Wilk. All rights reserved.</span>
+        <a class="back-top" href="#top">BACK TO TOP ↑</a>
+      </footer>
+    </div>
+  </body>
+</html>
