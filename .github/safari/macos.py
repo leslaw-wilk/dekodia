@@ -103,21 +103,36 @@ def fallback(d):
             d.save_screenshot(str(OUT / "mac-root-fallback.png"))
     bad(abs(res["real"]["doc"] - res["fallback"]["doc"]) <= 8, "page height moves when the web fonts load")
 
+RAF = """const cb = arguments[arguments.length - 1]; let n = 0; const tick = () => { n++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  setTimeout(() => cb({vis: document.visibilityState, focus: document.hasFocus(), raf1s: n, screen: [screen.width, screen.height], outer: [outerWidth, outerHeight], dpr: devicePixelRatio}), 1000);"""
+PLAIN = "document.body.innerHTML = '<p style=\"margin:0;font:bold 140px/1 Arial,sans-serif;color:#000;background:#ff0\">CAPTURE TEST</p>'; document.body.style.background = '#ff0'"
+
+def screen(name):
+    r = subprocess.run(["perl", "-e", "alarm 20; exec @ARGV or die qq(exec: $!)", "screencapture", "-x", str(OUT / f"mac-cap-screen-{name}.png")], capture_output=True, text=True)
+    if r.returncode: log(f"  screencapture {name} rc={r.returncode} {r.stderr.strip()[:160]}")
+
 def capture(d):
-    # Tells a blank WebDriver screenshot apart from a page that really does not paint.
+    # Tells a blank WebDriver screenshot apart from a page that really does not paint. Variants:
+    # site at 1280, site without the grain overlay, a page with no site CSS, and a window that
+    # fits the runner's screen. Each saves a WebDriver shot (mac-cap-*.png) and a screen capture.
     size(d, 1280, 900); d.get(BASE + PAGES["root"]); time.sleep(2)
     vis = d.execute_script("""const h = document.querySelector('h1'), b = h.getBoundingClientRect(), s = getComputedStyle(h);
       const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
       return [s.opacity, s.visibility, s.color, !!(e && e.closest('h1')), Math.round(b.top), Math.round(b.height)]""")
     log(f"capture: h1 opacity, visibility, color, hit-test, top, height = {vis}")
     bad(vis[0] == "1" and vis[1] == "visible" and vis[3], "h1 not visible to hit-testing")
-    d.save_screenshot(str(OUT / "mac-cap-page.png"))
+    log(f"  site 1280: {d.execute_async_script(RAF)}")
+    d.save_screenshot(str(OUT / "mac-cap-site.png")); screen("site")
     try: d.find_element(By.CSS_SELECTOR, "h1").screenshot(str(OUT / "mac-cap-h1.png"))
     except Exception as e: log(f"  element screenshot failed: {e!r:.160}")
-    r = subprocess.run(["perl", "-e", "alarm 20; exec @ARGV or die qq(exec: $!)", "screencapture", "-x", str(OUT / "mac-cap-screen.png")], capture_output=True, text=True)
-    log(f"  screencapture rc={r.returncode} {r.stderr.strip()[:160]}")
-    d.execute_script("document.body.innerHTML = '<p style=\"margin:0;font:bold 140px/1 Arial,sans-serif;color:#000;background:#ff0\">CAPTURE TEST</p>'; document.body.style.background = '#ff0'")
-    time.sleep(0.6); d.save_screenshot(str(OUT / "mac-cap-plain.png"))
+    d.execute_script("document.head.insertAdjacentHTML('beforeend', '<style>body::before{display:none!important}</style>')"); time.sleep(0.8)
+    d.save_screenshot(str(OUT / "mac-cap-nooverlay.png")); screen("nooverlay")
+    d.get("about:blank"); time.sleep(0.5); d.execute_script(PLAIN); time.sleep(0.8)
+    log(f"  plain page, no site CSS: {d.execute_async_script(RAF)}")
+    d.save_screenshot(str(OUT / "mac-cap-nocss.png")); screen("nocss")
+    got = size(d, 1000, 640); d.get(BASE + PAGES["root"]); time.sleep(2)
+    log(f"  site at {got}: {d.execute_async_script(RAF)}")
+    d.save_screenshot(str(OUT / "mac-cap-small.png")); screen("small")
 
 def system_dark(d):
     # Best effort: switch macOS to dark mode, open a fresh session, check the page follows.

@@ -89,9 +89,15 @@ def main():
             if not real or any(f[2] != "loaded" for f in real): log("  FAIL fonts")
         if tag.startswith("ios-fallback"):
             if any(f[2] == "error" for f in r["fonts"] if "Fallback" in f[0]): log("  FAIL a fallback face failed to load")
+            # The hero must not move when the web fonts arrive. Further down, per-glyph width
+            # differences rewrap a few lines on a phone; that is off screen at swap time, so it
+            # is only a note unless it passes 1% of the page.
             ref = got.get("ios-dark-" + tag.split("-")[-1])
-            if ref and abs(ref["docHeight"] - r["docHeight"]) > 8:
-                log(f"  FAIL page height {r['docHeight']} without web fonts vs {ref['docHeight']} with them")
+            if ref:
+                if r["h1"] != ref["h1"]: log(f"  FAIL hero heading {r['h1']} without web fonts vs {ref['h1']} with them")
+                d = r["docHeight"] - ref["docHeight"]; pct = 100 * abs(d) / ref["docHeight"]
+                if pct > 1: log(f"  FAIL page height {r['docHeight']} without web fonts vs {ref['docHeight']} with them ({pct:.1f}%)")
+                elif d: log(f"  note: page height {d:+d} px ({pct:.1f}%) without web fonts, below the hero")
     nojs = [t for t in got if t.startswith("ios-nojs")]
     log("no-JS: JavaScript was still on (probe reported), see ios-root-nojs-*.png" if nojs else "no-JS: probe silent, so JavaScript was off; see ios-root-nojs-*.png")
 
