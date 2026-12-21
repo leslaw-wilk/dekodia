@@ -31,7 +31,20 @@ def pick_iphone():
     raise RuntimeError("no iPhone simulator available")
 
 def visit(udid, url, shot, wait):
-    sh("xcrun", "simctl", "openurl", udid, url); time.sleep(wait)
+    # openurl sometimes times out inside the simulator (NSPOSIXErrorDomain 60) before the page is
+    # requested; retry, restarting Safari, and skip the page rather than end the run.
+    for attempt in range(1, 4):
+        try:
+            r = subprocess.run(["xcrun", "simctl", "openurl", udid, url], capture_output=True, text=True, timeout=90)
+            err = r.stderr.strip() if r.returncode else ""
+        except subprocess.TimeoutExpired:
+            err = "openurl did not return within 90 s"
+        if not err: break
+        log(f"  openurl attempt {attempt} for {url} failed: {err.splitlines()[0][:160]}")
+        sh("xcrun", "simctl", "terminate", udid, "com.apple.mobilesafari", check=False); time.sleep(5)
+    else:
+        log(f"  FAIL could not open {url}"); return
+    time.sleep(wait)
     sh("xcrun", "simctl", "io", udid, "screenshot", str(OUT / shot))
 
 def reports():
@@ -59,6 +72,8 @@ def main():
         visit(udid, f"{BASE}index.html?probe=ios-nojs-{scheme}", f"ios-root-nojs-{scheme}.png", 10)
     time.sleep(2)
     got = {r.get("tag"): r for r in reports()}
+    for tag in [f"ios-{m}-{k}" for m in ("light", "dark", "fallback") for k in PAGES]:
+        if tag not in got: log(f"{tag}: FAIL no report from the page")
     for tag, r in sorted(got.items()):
         if "error" in r:
             log(f"{tag}: ERROR {r['error']}"); continue
