@@ -422,13 +422,17 @@
     });
     if (meta) meta.content = light ? "#f2f5f5" : "#0a0d0d";
   };
-  apply(root.dataset.theme === "light");
   const system = window.matchMedia("(prefers-color-scheme: light)");
-  system.addEventListener("change", () => {
+  const sync = () => {
     let saved = null;
     try { saved = localStorage.getItem("dk-theme"); } catch (error) { /* storage blocked */ }
-    if (saved !== "light" && saved !== "dark") apply(system.matches);
-  });
+    apply(saved === "light" || saved === "dark" ? saved === "light" : system.matches);
+  };
+  apply(root.dataset.theme === "light");
+  system.addEventListener("change", sync);
+  // A page restored from the back/forward cache, or open in another tab, may hold an older choice.
+  window.addEventListener("pageshow", (event) => { if (event.persisted) sync(); });
+  window.addEventListener("storage", (event) => { if (event.key === null || event.key === "dk-theme") sync(); });
   buttons.forEach((button) => button.addEventListener("click", () => {
     const light = root.dataset.theme !== "light";
     apply(light);
@@ -527,7 +531,7 @@
   const fields = [...box.querySelectorAll(".hx-tree button")];
   const read = box.querySelector(".hx-read");
   const order = fields.map((field) => field.dataset.f);
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let current = "rate";
   let touched = false;
   let paused = false;
@@ -564,7 +568,7 @@
   };
   const run = () => {
     window.clearInterval(timer);
-    if (!touched && !paused && visible && !reduceMotion) {
+    if (!touched && !paused && visible && !reduceMotion.matches) {
       timer = window.setInterval(() => show(order[(order.indexOf(current) + 1) % order.length]), 2400);
     }
   };
@@ -574,6 +578,11 @@
     if (!touched) { touched = true; read.setAttribute("aria-live", "polite"); run(); }
     if (target.dataset.f !== current) show(target.dataset.f);
   };
+  fields.forEach((field) => { field.disabled = false; });
+  reduceMotion.addEventListener("change", () => {
+    if (reduceMotion.matches && !touched) show("rate");
+    run();
+  });
   box.addEventListener("pointerover", pick);
   box.addEventListener("click", pick);
   box.addEventListener("focusin", pick);

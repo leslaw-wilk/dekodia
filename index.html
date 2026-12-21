@@ -17,7 +17,7 @@
     <div class="site-shell">
       <a class="skip-link" href="#main-content">Skip to content</a>
       <header class="topbar">
-        <a class="wordmark" href="#top" aria-label="Dekodia home">
+        <a class="wordmark" href="#top" aria-label="Dekodia AB home">
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span>DEKODIA<span class="wordmark-suffix"> AB</span></span>
         </a>
@@ -142,20 +142,20 @@
                 <p class="hx-read"><strong>sample_rate</strong><span class="hx-meta">u32 big-endian · offset 0x06 · 4 B</span><span><code>00 00 BB 80</code> = 48 000 Hz</span></p>
                 <div class="hx-tree" role="group" aria-label="Packet fields">
                   <p class="hx-root">AUDIO_FRAME · 30 B</p>
-                  <button type="button" data-f="sync" data-t="u16 magic" data-v="frame start marker" aria-pressed="false"><i aria-hidden="true">├</i><b>sync</b><span>frame start</span></button>
-                  <button type="button" data-f="len" data-t="u16 big-endian" data-v="30 bytes, whole packet" aria-pressed="false"><i aria-hidden="true">├</i><b>length</b><span>30 B</span></button>
-                  <button type="button" data-f="type" data-t="u8 enum" data-v="3 = AUDIO_FRAME" aria-pressed="false"><i aria-hidden="true">├</i><b>type</b><span>AUDIO_FRAME</span></button>
-                  <button type="button" data-f="ver" data-t="u8, one nibble each" data-v="major 1, minor 7" aria-pressed="false"><i aria-hidden="true">├</i><b>version</b><span>1.7</span></button>
-                  <button type="button" data-f="rate" data-t="u32 big-endian" data-v="48 000 Hz" aria-pressed="true" class="is-on"><i aria-hidden="true">├</i><b>sample_rate</b><span>48 000 Hz</span></button>
-                  <button type="button" data-f="ch" data-t="u8" data-v="2 channels, stereo" aria-pressed="false"><i aria-hidden="true">├</i><b>channels</b><span>stereo</span></button>
-                  <button type="button" data-f="flags" data-t="u8 bit field" data-v="bit 7 timestamped, bit 0 s16 samples" aria-pressed="false"><i aria-hidden="true">├</i><b>flags</b><span>timestamped, s16</span></button>
-                  <button type="button" data-f="ts" data-t="u32 big-endian" data-v="123 456 ms" aria-pressed="false"><i aria-hidden="true">├</i><b>timestamp</b><span>123 456 ms</span></button>
-                  <button type="button" data-f="pay" data-t="s16 big-endian × 6" data-v="L/R (127, 300) (−102, 65) (−304, 8)" aria-pressed="false"><i aria-hidden="true">├</i><b>payload</b><span>3 stereo frames</span></button>
-                  <button type="button" data-f="crc" data-t="CRC-16/CCITT-FALSE over 0x00–0x1B" data-v="matches bytes 0x00–0x1B" aria-pressed="false"><i aria-hidden="true">└</i><b>crc16</b><span>valid</span></button>
+                  <button type="button" disabled data-f="sync" data-t="u16 magic" data-v="frame start marker" aria-pressed="false"><i aria-hidden="true">├</i><b>sync</b><span>frame start</span></button>
+                  <button type="button" disabled data-f="len" data-t="u16 big-endian" data-v="30 bytes, whole packet" aria-pressed="false"><i aria-hidden="true">├</i><b>length</b><span>30 B</span></button>
+                  <button type="button" disabled data-f="type" data-t="u8 enum" data-v="3 = AUDIO_FRAME" aria-pressed="false"><i aria-hidden="true">├</i><b>type</b><span>AUDIO_FRAME</span></button>
+                  <button type="button" disabled data-f="ver" data-t="u8, one nibble each" data-v="major 1, minor 7" aria-pressed="false"><i aria-hidden="true">├</i><b>version</b><span>1.7</span></button>
+                  <button type="button" disabled data-f="rate" data-t="u32 big-endian" data-v="48 000 Hz" aria-pressed="true" class="is-on"><i aria-hidden="true">├</i><b>sample_rate</b><span>48 000 Hz</span></button>
+                  <button type="button" disabled data-f="ch" data-t="u8" data-v="2 channels, stereo" aria-pressed="false"><i aria-hidden="true">├</i><b>channels</b><span>stereo</span></button>
+                  <button type="button" disabled data-f="flags" data-t="u8 bit field" data-v="bit 7 timestamped, bit 0 s16 samples" aria-pressed="false"><i aria-hidden="true">├</i><b>flags</b><span>timestamped, s16</span></button>
+                  <button type="button" disabled data-f="ts" data-t="u32 big-endian" data-v="123 456 ms" aria-pressed="false"><i aria-hidden="true">├</i><b>timestamp</b><span>123 456 ms</span></button>
+                  <button type="button" disabled data-f="pay" data-t="s16 big-endian × 6" data-v="L/R (127, 300) (−102, 65) (−304, 8)" aria-pressed="false"><i aria-hidden="true">├</i><b>payload</b><span>3 stereo frames</span></button>
+                  <button type="button" disabled data-f="crc" data-t="CRC-16/CCITT-FALSE over 0x00–0x1B" data-v="matches bytes 0x00–0x1B" aria-pressed="false"><i aria-hidden="true">└</i><b>crc16</b><span>valid</span></button>
                 </div>
               </div>
             </div>
-            <div class="method-legend"><span><i class="legend-key"></i> SELECTED FIELD</span><span>HOVER, TAP OR TAB TO A FIELD</span></div>
+            <div class="method-legend"><span><i class="legend-key"></i> SELECTED FIELD</span><span class="hx-hint">HOVER, TAP OR TAB TO A FIELD</span></div>
           </div>
           <div class="method-copy reveal delay-1">
             <span class="section-kicker">03 / HOW WE WORK</span>
