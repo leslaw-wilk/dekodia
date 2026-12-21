@@ -12,14 +12,18 @@ Section 03, How we work, carries FIG. 03, a packet inspector built in HTML and d
 
 All three pages take their colours, fonts and page furniture from this folder's `styles.css` and `script.js`.
 
-- Colours. The dark theme is the default. The top of `styles.css` defines every colour as a variable: the blue accent, the cyan and warm triples, the semantic `--ink`, `--paper`, `--muted` and so on, and one `--g-RRGGBB` triple for each neutral grey, named after its dark-theme value. The `[data-theme="light"]` block redefines them. The text greys have the same contrast against the light page as they have against the dark page in the dark theme. Figure panels stay dark in both themes.
+- Colours. The dark theme is the default. The top of `styles.css` defines every colour as a variable: the blue accent, the cyan and warm triples, the semantic `--ink`, `--paper`, `--muted` and so on, and one `--g-RRGGBB` triple for each neutral grey, named after its dark-theme value. The `[data-theme="light"]` block redefines them, and a copy of it inside `@media (scripting: none) and (prefers-color-scheme: light)` does the same for visitors without JavaScript; change both together. The text greys have the same contrast against the light page as they have against the dark page in the dark theme. Figure panels stay dark in both themes.
 - Theme toggle. A page follows the system's light or dark setting until the visitor uses the 0/1 switch in the top bar. The switch sets `data-theme` on `<html>` and stores the choice in `localStorage` under `dk-theme`; from then on the stored choice wins. A short script in each page's `<head>` applies the theme before the first paint.
 - Reading progress and section rail. A row of bit cells along the top fills as the page is read. On screens at least 1100 px wide, a rail at the right edge marks the current section and shows the progress in binary. When the current section's label would reach into the content column, as it does below roughly 1,500 to 1,700 px depending on the label's length, the rail shows only the marker; hovering the rail still shows the labels. The rail is hidden from screen readers, because the nav already lists the sections.
 - Fonts. JetBrains Mono and Space Grotesk, self-hosted in `fonts/` with their SIL Open Font License texts. The files are the variable WOFF2 subsets Google Fonts serves: latin and latin-ext for both, and Greek for JetBrains Mono, which the engine page needs for λ. A browser downloads a subset only when a page uses a character in its range. Each page preloads the two latin files. The pages make no third-party requests.
+- Fallback fonts. Until the web fonts arrive, text is set in local Arial or Liberation Sans and in Courier New or Liberation Mono, through the `Space Grotesk Fallback` and `JetBrains Mono Fallback` faces at the top of `styles.css`. Their `size-adjust` and ascent, descent and line-gap overrides match the web fonts' metrics, so lines do not rewrap or move when the swap happens. The values were measured from the font files with fontTools.
+- Without JavaScript. The page follows the system's light or dark setting, the theme switch is hidden, and the sections are shown without the fade-in. These rules use the `scripting` media feature (Chrome 120, Firefox 113 and Safari 17 or later); older browsers without JavaScript get the dark theme.
 
 ## Preview
 
 Open `index.html` directly in a browser, or serve this folder with any static file server. There is no build step or dependency installation.
+
+The three pages were last checked in current Firefox, Chromium and WebKit (Safari's engine), at 1280 and 390 px wide, in both themes and with JavaScript turned off.
 
 ## Before publishing
 
