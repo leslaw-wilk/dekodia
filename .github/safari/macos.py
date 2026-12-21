@@ -103,6 +103,22 @@ def fallback(d):
             d.save_screenshot(str(OUT / "mac-root-fallback.png"))
     bad(abs(res["real"]["doc"] - res["fallback"]["doc"]) <= 8, "page height moves when the web fonts load")
 
+def capture(d):
+    # Tells a blank WebDriver screenshot apart from a page that really does not paint.
+    size(d, 1280, 900); d.get(BASE + PAGES["root"]); time.sleep(2)
+    vis = d.execute_script("""const h = document.querySelector('h1'), b = h.getBoundingClientRect(), s = getComputedStyle(h);
+      const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return [s.opacity, s.visibility, s.color, !!(e && e.closest('h1')), Math.round(b.top), Math.round(b.height)]""")
+    log(f"capture: h1 opacity, visibility, color, hit-test, top, height = {vis}")
+    bad(vis[0] == "1" and vis[1] == "visible" and vis[3], "h1 not visible to hit-testing")
+    d.save_screenshot(str(OUT / "mac-cap-page.png"))
+    try: d.find_element(By.CSS_SELECTOR, "h1").screenshot(str(OUT / "mac-cap-h1.png"))
+    except Exception as e: log(f"  element screenshot failed: {e!r:.160}")
+    r = subprocess.run(["perl", "-e", "alarm 20; exec @ARGV or die qq(exec: $!)", "screencapture", "-x", str(OUT / "mac-cap-screen.png")], capture_output=True, text=True)
+    log(f"  screencapture rc={r.returncode} {r.stderr.strip()[:160]}")
+    d.execute_script("document.body.innerHTML = '<p style=\"margin:0;font:bold 140px/1 Arial,sans-serif;color:#000;background:#ff0\">CAPTURE TEST</p>'; document.body.style.background = '#ff0'")
+    time.sleep(0.6); d.save_screenshot(str(OUT / "mac-cap-plain.png"))
+
 def system_dark(d):
     # Best effort: switch macOS to dark mode, open a fresh session, check the page follows.
     cmd = ["perl", "-e", "alarm 20; exec @ARGV or die qq(exec: $!)", "osascript", "-e",
@@ -127,7 +143,7 @@ def main(_):
     d = driver()
     try:
         log("browser", d.capabilities.get("browserName"), d.capabilities.get("browserVersion"), "window", size(d, 1280, 900))
-        for name, fn in (("pages", pages), ("wide", wide), ("fallback", fallback)):
+        for name, fn in (("pages", pages), ("wide", wide), ("fallback", fallback), ("capture", capture)):
             section(name, fn, d)
     finally:
         d.quit()
