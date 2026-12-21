@@ -53,7 +53,7 @@
     });
   }
   for (let i = 0; i < 19; i += 1) {
-    packets.push({ edge: (i * 37) % edges.length, offset: (i / 19 + (i % 3) * 0.11) % 1, speed: 0.14 + (i % 5) * 0.018, color: i % 4 === 0 ? "197,250,84" : "130,217,203" });
+    packets.push({ edge: (i * 37) % edges.length, offset: (i / 19 + (i % 3) * 0.11) % 1, speed: 0.14 + (i % 5) * 0.018, color: i % 4 === 0 ? "92,178,255" : "130,217,203" });
   }
 
   let width = 0;
@@ -124,7 +124,7 @@
     ctx.stroke();
     ctx.beginPath();
     ctx.ellipse(0, 0, radius * 1.27, radius * 0.3, 0, Math.PI * 0.12, Math.PI * 0.9);
-    ctx.strokeStyle = "rgba(197,250,84,.22)";
+    ctx.strokeStyle = "rgba(92,178,255,.22)";
     ctx.stroke();
     ctx.restore();
 
@@ -166,8 +166,8 @@
       ctx.beginPath();
       ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
       if (point.z > 0.68 && point.index % 8 === 0) {
-        ctx.fillStyle = `rgba(197,250,84,${0.62 + pulse * 0.25})`;
-        ctx.shadowColor = "rgba(197,250,84,.75)";
+        ctx.fillStyle = `rgba(92,178,255,${0.62 + pulse * 0.25})`;
+        ctx.shadowColor = "rgba(92,178,255,.75)";
         ctx.shadowBlur = 8;
       } else {
         ctx.fillStyle = `rgba(159,221,199,${0.12 + front * 0.56})`;
@@ -193,13 +193,13 @@
       ctx.beginPath();
       ctx.moveTo(cube[a].x, cube[a].y);
       ctx.lineTo(cube[b].x, cube[b].y);
-      ctx.strokeStyle = index % 3 === 0 ? "rgba(197,250,84,.55)" : "rgba(174,225,203,.34)";
+      ctx.strokeStyle = index % 3 === 0 ? "rgba(92,178,255,.55)" : "rgba(174,225,203,.34)";
       ctx.stroke();
     });
     cube.forEach((point, index) => {
       ctx.beginPath();
       ctx.arc(point.x, point.y, index % 3 === 0 ? 1.8 : 1.15, 0, Math.PI * 2);
-      ctx.fillStyle = index % 3 === 0 ? "#c5fa54" : "#bce8d2";
+      ctx.fillStyle = index % 3 === 0 ? "#5cb2ff" : "#bce8d2";
       ctx.fill();
     });
     const centerGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.32);
@@ -404,4 +404,182 @@
       start();
     }
   });
+})();
+
+// Theme toggle. The page follows the system light/dark setting until the visitor picks a theme,
+// which is saved in localStorage "dk-theme". An inline script in each <head> applies the theme
+// before first paint; this block keeps the buttons in step and follows later system changes.
+(() => {
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll(".theme-toggle");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const apply = (light) => {
+    if (light) root.dataset.theme = "light";
+    else delete root.dataset.theme;
+    buttons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(light));
+      button.title = light ? "Switch to the dark theme" : "Switch to the light theme";
+    });
+    if (meta) meta.content = light ? "#f2f5f5" : "#0a0d0d";
+  };
+  apply(root.dataset.theme === "light");
+  const system = window.matchMedia("(prefers-color-scheme: light)");
+  system.addEventListener("change", () => {
+    let saved = null;
+    try { saved = localStorage.getItem("dk-theme"); } catch (error) { /* storage blocked */ }
+    if (saved !== "light" && saved !== "dark") apply(system.matches);
+  });
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    const light = root.dataset.theme !== "light";
+    apply(light);
+    try { localStorage.setItem("dk-theme", light ? "light" : "dark"); } catch (error) { /* storage blocked */ }
+  }));
+})();
+
+// Reading progress (a row of bit cells at the top) and, on wide screens, a section rail built
+// from the in-page links of the primary navigation. Both are decorative, so hidden from AT.
+(() => {
+  const narrow = window.matchMedia("(max-width: 760px)");
+  const bar = document.createElement("div");
+  bar.className = "read-progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.prepend(bar);
+  let cells = [];
+  const build = () => {
+    const count = narrow.matches ? 32 : 64;
+    if (cells.length === count) return;
+    bar.textContent = "";
+    cells = Array.from({ length: count }, () => bar.appendChild(document.createElement("i")));
+  };
+
+  const sections = [...document.querySelectorAll('.primary-nav a[href^="#"]')]
+    .map((link) => ({ link, target: document.getElementById(link.getAttribute("href").slice(1)) }))
+    .filter((item) => item.target);
+  let read = null;
+  if (sections.length) {
+    const rail = document.createElement("div");
+    rail.className = "section-rail";
+    rail.setAttribute("aria-hidden", "true");
+    sections.forEach((item) => {
+      const a = document.createElement("a");
+      a.href = item.link.getAttribute("href");
+      a.tabIndex = -1;
+      const label = document.createElement("span");
+      label.textContent = item.link.textContent.trim();
+      a.append(label);
+      rail.append(a);
+      item.rail = a;
+    });
+    read = document.createElement("p");
+    rail.append(read);
+    document.body.append(rail);
+  }
+
+  // A rail label is "tight" when it would reach into the content column; the current section
+  // then shows only its marker (hover still shows the label). Measured on load and resize only.
+  const topbar = document.querySelector(".topbar");
+  const fit = () => {
+    if (!read || !topbar) return;
+    const box = topbar.getBoundingClientRect();
+    const edge = box.right - parseFloat(getComputedStyle(topbar).paddingRight) + 12;
+    sections.forEach((item) => { item.tight = item.rail.firstChild.getBoundingClientRect().left < edge; });
+  };
+
+  let lastPct = -1;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    build();
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
+    const on = Math.round(progress * cells.length);
+    cells.forEach((cell, index) => { cell.className = index < on ? "is-on" : index === on ? "is-cur" : ""; });
+    if (!read) return;
+    const line = window.innerHeight * 0.35;
+    let current = -1;
+    sections.forEach((item, index) => { if (item.target.getBoundingClientRect().top <= line) current = index; });
+    if (progress > 0.995) current = sections.length - 1;
+    sections.forEach((item, index) => {
+      item.rail.className = index < current ? "is-done" : index === current ? `is-current${item.tight ? " is-tight" : ""}` : "";
+    });
+    const pct = Math.round(progress * 100);
+    if (pct === lastPct) return;
+    lastPct = pct;
+    const value = document.createElement("b");
+    value.textContent = `${pct}%`;
+    read.replaceChildren("READ ", value, ` · 0b${pct.toString(2).padStart(7, "0")}`);
+  };
+  const queue = () => { if (!queued) { queued = true; window.requestAnimationFrame(update); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", () => { fit(); queue(); });
+  fit();
+  update();
+  if (document.fonts) document.fonts.ready.then(() => { fit(); queue(); });
+})();
+
+// FIG. 03 packet inspector. The bytes, fields and their readings are static in index.html;
+// this block moves the selection. It cycles through the fields while on screen until the
+// visitor points at, taps or tabs to a field; with reduced motion it stays on sample_rate.
+(() => {
+  const box = document.querySelector(".hx");
+  if (!box) return;
+  const bytes = [...box.querySelectorAll(".hx-b")];
+  const fields = [...box.querySelectorAll(".hx-tree button")];
+  const read = box.querySelector(".hx-read");
+  const order = fields.map((field) => field.dataset.f);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let current = "rate";
+  let touched = false;
+  let paused = false;
+  let visible = false;
+  let timer = 0;
+
+  const show = (key) => {
+    current = key;
+    let first = -1;
+    const picked = [];
+    bytes.forEach((byte, index) => {
+      const on = byte.dataset.f === key;
+      byte.classList.toggle("is-on", on);
+      if (on) { if (first < 0) first = index; picked.push(byte.textContent); }
+    });
+    let field = null;
+    fields.forEach((item) => {
+      const on = item.dataset.f === key;
+      item.classList.toggle("is-on", on);
+      item.setAttribute("aria-pressed", String(on));
+      if (on) field = item;
+    });
+    if (!field || first < 0) return;
+    const name = document.createElement("strong");
+    name.textContent = field.querySelector("b").textContent;
+    const meta = document.createElement("span");
+    meta.className = "hx-meta";
+    meta.textContent = `${field.dataset.t} · offset 0x${first.toString(16).toUpperCase().padStart(2, "0")} · ${picked.length} B`;
+    const code = document.createElement("code");
+    code.textContent = picked.join(" ");
+    const value = document.createElement("span");
+    value.append(code, ` = ${field.dataset.v}`);
+    read.replaceChildren(name, meta, value);
+  };
+  const run = () => {
+    window.clearInterval(timer);
+    if (!touched && !paused && visible && !reduceMotion) {
+      timer = window.setInterval(() => show(order[(order.indexOf(current) + 1) % order.length]), 2400);
+    }
+  };
+  const pick = (event) => {
+    const target = event.target.closest("[data-f]");
+    if (!target || !box.contains(target)) return;
+    if (!touched) { touched = true; read.setAttribute("aria-live", "polite"); run(); }
+    if (target.dataset.f !== current) show(target.dataset.f);
+  };
+  box.addEventListener("pointerover", pick);
+  box.addEventListener("click", pick);
+  box.addEventListener("focusin", pick);
+  box.addEventListener("pointerenter", () => { paused = true; run(); });
+  box.addEventListener("pointerleave", () => { paused = false; run(); });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }, { threshold: 0.35 }).observe(box);
+  }
 })();

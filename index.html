@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0a0d0d" />
+    <script>(function(){var t=null;try{t=localStorage.getItem("dk-theme")}catch(e){}if(t==="light"||(t!=="dark"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light"})()</script>
     <meta name="description" content="Dekodia AB makes complex binary data understandable. Protocol reverse engineering, binary decoding, and robust data tooling for engineering teams." />
     <title>Dekodia AB — Binary, understood.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
@@ -27,6 +27,7 @@
           <a href="#method">Method</a>
           <a href="#contact">Contact</a>
         </nav>
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme"><span aria-hidden="true">0</span><i aria-hidden="true"></i><span aria-hidden="true">1</span></button>
         <a class="top-cta" href="#contact">Start a conversation <span aria-hidden="true">↗</span></a>
       </header>
 
@@ -74,7 +75,7 @@
           <div class="method-copy research-copy reveal">
             <span class="section-kicker">01 / RESEARCH</span>
             <h2>Evolving bits,<br /><em>honestly measured.</em></h2>
-            <p class="method-lede">bitmap-GA is a research sandbox for genetic algorithms over binary bitmap genomes. It is built to decide whether a measured effect is real. Every comparison runs against a random null with the same evaluation budget, predictions are written down before the run, and refutations are kept next to confirmations.</p>
+            <p class="method-lede">bitmap-GA is a research sandbox for genetic algorithms over binary bitmap genomes. It is built to decide whether a measured effect is real. Every comparison runs against a random null with the same evaluation budget, predictions are written down before the run, and refutations are kept next to confirmations. Since November 2026 its engine has been a separate line, tested in nine registered studies.</p>
             <div class="steps">
               <div class="step"><span>01</span><div><h3>Identity beats random</h3><p>Evolved feature masks beat density-matched random masks at every density tested. Against tuned standard selectors, they do not.</p></div><b>→</b></div>
               <div class="step"><span>02</span><div><h3>The noise model decides</h3><p>Whether to re-evaluate elites depends on the kind of noise. On LeadingOnes, bit-flip noise reverses the answer.</p></div><b>→</b></div>
@@ -82,7 +83,7 @@
             </div>
             <div class="research-actions">
               <a class="button button-primary" href="bitmap-GA/index.html">Explore bitmap-GA <span aria-hidden="true">↗</span></a>
-              <span class="research-note">Threads, laws and caveats</span>
+              <a class="text-link" href="bitmap-ga-engine/index.html">The engine's nine studies <span aria-hidden="true">↗</span></a>
             </div>
           </div>
 
@@ -129,15 +130,32 @@
 
         <section class="method section-pad" id="method">
           <div class="method-visual reveal">
-            <div class="method-label"><span>FIG. 03</span> DECODING PIPELINE</div>
-            <div class="pipeline" aria-hidden="true">
-              <div class="pipeline-row raw"><span>RAW INPUT</span><div class="byte-stream">A7 00 3F 80 1C 2D 00 09</div><i></i></div>
-              <div class="pipeline-flow"><span></span><span></span><span></span><span></span><span></span></div>
-              <div class="pipeline-row parse"><span>FIELD MAP</span><div class="field-map"><b>SYNC</b><b>LEN</b><b>TYPE</b><b>PAYLOAD</b></div></div>
-              <div class="pipeline-output"><span>KNOWN STRUCTURE</span><div><i>version</i><b>1.7</b><i>sample_rate</i><b>48 kHz</b><i>checksum</i><b class="valid">VALID ✓</b></div></div>
-              <div class="pipeline-orbit orbit-one"></div><div class="pipeline-orbit orbit-two"></div>
+            <div class="method-label"><span>FIG. 03</span> PACKET INSPECTOR</div>
+            <div class="hx">
+              <div class="hx-dump" aria-hidden="true">
+                <span class="hx-off">0000</span><span class="hx-b" data-f="sync">A5</span><span class="hx-b" data-f="sync">5A</span><span class="hx-b alt" data-f="len">00</span><span class="hx-b alt" data-f="len">1E</span><span class="hx-b" data-f="type">03</span><span class="hx-b alt" data-f="ver">17</span><span class="hx-b is-on" data-f="rate">00</span><span class="hx-b is-on" data-f="rate">00</span>
+                <span class="hx-off is-mid">0008</span><span class="hx-b is-on" data-f="rate">BB</span><span class="hx-b is-on" data-f="rate">80</span><span class="hx-b alt" data-f="ch">02</span><span class="hx-b" data-f="flags">81</span><span class="hx-b alt" data-f="ts">00</span><span class="hx-b alt" data-f="ts">01</span><span class="hx-b alt" data-f="ts">E2</span><span class="hx-b alt" data-f="ts">40</span>
+                <span class="hx-off">0010</span><span class="hx-b" data-f="pay">00</span><span class="hx-b" data-f="pay">7F</span><span class="hx-b" data-f="pay">01</span><span class="hx-b" data-f="pay">2C</span><span class="hx-b" data-f="pay">FF</span><span class="hx-b" data-f="pay">9A</span><span class="hx-b" data-f="pay">00</span><span class="hx-b" data-f="pay">41</span>
+                <span class="hx-off is-mid">0018</span><span class="hx-b" data-f="pay">FE</span><span class="hx-b" data-f="pay">D0</span><span class="hx-b" data-f="pay">00</span><span class="hx-b" data-f="pay">08</span><span class="hx-b alt" data-f="crc">26</span><span class="hx-b alt" data-f="crc">B3</span>
+              </div>
+              <div class="hx-body">
+                <p class="hx-read"><strong>sample_rate</strong><span class="hx-meta">u32 big-endian · offset 0x06 · 4 B</span><span><code>00 00 BB 80</code> = 48 000 Hz</span></p>
+                <div class="hx-tree" role="group" aria-label="Packet fields">
+                  <p class="hx-root">AUDIO_FRAME · 30 B</p>
+                  <button type="button" data-f="sync" data-t="u16 magic" data-v="frame start marker" aria-pressed="false"><i aria-hidden="true">├</i><b>sync</b><span>frame start</span></button>
+                  <button type="button" data-f="len" data-t="u16 big-endian" data-v="30 bytes, whole packet" aria-pressed="false"><i aria-hidden="true">├</i><b>length</b><span>30 B</span></button>
+                  <button type="button" data-f="type" data-t="u8 enum" data-v="3 = AUDIO_FRAME" aria-pressed="false"><i aria-hidden="true">├</i><b>type</b><span>AUDIO_FRAME</span></button>
+                  <button type="button" data-f="ver" data-t="u8, one nibble each" data-v="major 1, minor 7" aria-pressed="false"><i aria-hidden="true">├</i><b>version</b><span>1.7</span></button>
+                  <button type="button" data-f="rate" data-t="u32 big-endian" data-v="48 000 Hz" aria-pressed="true" class="is-on"><i aria-hidden="true">├</i><b>sample_rate</b><span>48 000 Hz</span></button>
+                  <button type="button" data-f="ch" data-t="u8" data-v="2 channels, stereo" aria-pressed="false"><i aria-hidden="true">├</i><b>channels</b><span>stereo</span></button>
+                  <button type="button" data-f="flags" data-t="u8 bit field" data-v="bit 7 timestamped, bit 0 s16 samples" aria-pressed="false"><i aria-hidden="true">├</i><b>flags</b><span>timestamped, s16</span></button>
+                  <button type="button" data-f="ts" data-t="u32 big-endian" data-v="123 456 ms" aria-pressed="false"><i aria-hidden="true">├</i><b>timestamp</b><span>123 456 ms</span></button>
+                  <button type="button" data-f="pay" data-t="s16 big-endian × 6" data-v="L/R (127, 300) (−102, 65) (−304, 8)" aria-pressed="false"><i aria-hidden="true">├</i><b>payload</b><span>3 stereo frames</span></button>
+                  <button type="button" data-f="crc" data-t="CRC-16/CCITT-FALSE over 0x00–0x1B" data-v="matches bytes 0x00–0x1B" aria-pressed="false"><i aria-hidden="true">└</i><b>crc16</b><span>valid</span></button>
+                </div>
+              </div>
             </div>
-            <div class="method-legend"><span><i class="legend-raw"></i> OBSERVED BYTES</span><span><i class="legend-key"></i> DECODED FIELD</span></div>
+            <div class="method-legend"><span><i class="legend-key"></i> SELECTED FIELD</span><span>HOVER, TAP OR TAB TO A FIELD</span></div>
           </div>
           <div class="method-copy reveal delay-1">
             <span class="section-kicker">03 / HOW WE WORK</span>

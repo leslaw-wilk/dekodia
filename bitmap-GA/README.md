@@ -1,6 +1,6 @@
 # bitmap-GA website
 
-A static page describing the bitmap-GA research sandbox, part of the Dekodia site. It loads the root `../styles.css` and `../script.js`, so it shares the Dekodia look and the animated bitmap-search figure, shown here as FIG. 01 in the hero. There is no build step.
+A static page describing the bitmap-GA research sandbox, part of the Dekodia site. It loads the root `../styles.css` and `../script.js`, so it shares the Dekodia look (the dark and light themes, the theme toggle, the reading progress bar and the section rail) and the animated bitmap-search figure, shown here as FIG. 01 in the hero. The root `README.md` describes the shared parts. There is no build step.
 
 ## Preview
 
@@ -11,13 +11,13 @@ Open `index.html` in a browser, or serve the repository root with any static fil
 | file | what it is |
 |---|---|
 | `index.html` | the whole page: hero with the live figure, what the sandbox is and its house method, five research threads, recurring laws, caveats and refutations, reproduction note |
-| `styles.css` | page-only additions on top of `../styles.css`: larger body text, thread rows, the laws band, the caveats table |
-| `../styles.css`, `../script.js`, `../favicon.svg` | shared with the root Dekodia page |
+| `styles.css` | page-only additions on top of `../styles.css`: larger body text, thread rows, the laws band, the caveats table. Its colours use the root theme variables, so both themes apply |
+| `../styles.css`, `../script.js`, `../fonts/`, `../favicon.svg` | shared with the root Dekodia page |
 | `README.md` | this file: the source selection below |
 
 ## Source selection
 
-The copy was written from these documents in the Multi-Signal `bitmap-GA/` folder. Figures were checked against the source text, and where a later study superseded an earlier headline, the later figure is used.
+The copy was written from these documents in the `bitmap-GA/` folder of the private research repository it began in. Figures were checked against the source text, and where a later study superseded an earlier headline, the later figure is used.
 
 | page section | sources |
 |---|---|

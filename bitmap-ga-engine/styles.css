@@ -1,0 +1,101 @@
+/* bitmap-ga-engine page. Loaded after ../styles.css and ../bitmap-GA/styles.css (body.bga),
+   and only adds what this page needs (body.bge). */
+
+.bge code { font: .92em var(--mono); color: rgb(var(--g-c9d6cc)); letter-spacing: 0; }
+.bge .step code, .bge .thread code { overflow-wrap: anywhere; }
+
+/* Hero figure: the compact-GA frequency vector driven by engine.js. */
+.bge-figure .cga { position: absolute; inset: 58px 28px 50px; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.cga > * { width: 100%; max-width: 520px; margin-inline: auto; }
+.cga-readout { display: flex; justify-content: space-between; gap: 12px; color: rgb(var(--g-718077)); font: 8px var(--mono); letter-spacing: .12em; }
+.cga-readout b { color: var(--accent); font-weight: 400; }
+.cga-plot { position: relative; flex: 0 1 230px; min-height: 120px; display: grid; grid-template-columns: repeat(32, 1fr); gap: 3px; border-bottom: 1px solid var(--line-bright); }
+.cga-plot::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed rgba(var(--g-c7dcce), .16); pointer-events: none; }
+.cga-plot i { position: relative; display: block; background: rgba(var(--g-c7dcce), .025); }
+.cga-plot b { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(.5); background: linear-gradient(rgba(var(--accent-rgb), .95), rgba(var(--accent-rgb), .35)); transition: transform .12s linear, background .3s ease; }
+.cga-plot i.is-low b { background: linear-gradient(rgba(var(--cyan-rgb), .9), rgba(var(--cyan-rgb), .3)); }
+.cga-plot.is-restart { animation: cga-flash 1.3s ease; }
+.cga-plot.is-solved b { box-shadow: 0 0 10px rgba(var(--accent-rgb), .4); }
+@keyframes cga-flash { 0%, 100% { background: transparent; } 25% { background: rgba(var(--cyan-rgb), .07); } }
+.cga-champion { display: grid; grid-template-columns: repeat(32, 1fr); gap: 3px; }
+.cga-champion i { display: block; height: 7px; background: rgba(var(--g-c7dcce), .07); transition: background .3s ease; }
+.cga-champion i.is-on { background: var(--accent); }
+.cga-event { margin: 0; color: rgb(var(--g-98a69c)); font: 8px var(--mono); letter-spacing: .12em; text-align: center; min-height: 1.4em; }
+.bge-figure .method-legend { position: static; flex-wrap: wrap; justify-content: center; row-gap: 8px; }
+.method-legend .legend-champ { border-radius: 0; background: var(--accent); }
+
+/* 03 Studies: glossary above the list */
+.bge-glossary { margin: 0 0 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 clamp(2rem, 4vw, 4rem); border-top: 1px solid var(--line); }
+.bge-glossary > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.bge-glossary dt { color: var(--accent); font: 9px var(--mono); letter-spacing: .08em; padding-top: 3px; }
+.bge-glossary dd { margin: 0; color: rgb(var(--g-8b9990)); font-size: 13px; line-height: 1.65; }
+.bge .thread-tag { text-transform: none; letter-spacing: .08em; }
+
+/* 03 Studies: FIG. 02, each study's headline cost ratio on a log axis from 0.04 to 2.5.
+   index.html sets the positions (--a, --b, --x, the band and 1) as percentages of the axis. */
+.ratio-fig { margin: 0 0 48px; padding-top: 20px; border-top: 1px solid var(--line-bright); }
+.ratio-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin-bottom: 12px; color: var(--muted); font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.ratio-head > span:first-child { color: var(--accent); }
+.ratio-key { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 6px 16px; letter-spacing: .06em; text-transform: none; }
+.ratio-key span { display: inline-flex; align-items: center; gap: 7px; }
+.ratio-key i { width: 14px; height: 5px; }
+.ratio-rows { list-style: none; margin: 0; padding: 0; }
+.ratio-row { display: grid; grid-template-columns: 30px minmax(150px, 16rem) minmax(0, 1fr) 8.5rem; align-items: center; gap: 0 20px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ratio-n { color: var(--accent); font: 9px var(--mono); }
+.ratio-what b { display: block; color: var(--paper); font-size: 13px; font-weight: 500; line-height: 1.3; }
+.ratio-what small { display: block; color: var(--muted); font: 8px/1.6 var(--mono); letter-spacing: .04em; }
+.ratio-track { position: relative; height: 12px; }
+.ratio-track::before { content: ""; position: absolute; top: -9px; bottom: -9px; left: var(--band-a); width: calc(var(--band-b) - var(--band-a)); background: rgba(var(--g-c7dcce), .07); }
+.ratio-track::after { content: ""; position: absolute; top: -9px; bottom: -9px; left: var(--one); border-left: 1px dashed var(--line-bright); }
+.ratio-track i { position: absolute; z-index: 1; top: 2px; bottom: 2px; left: var(--a); width: max(4px, calc(var(--b) - var(--a))); }
+.ratio-track.is-text { height: auto; color: var(--muted); font: 8px/1.6 var(--mono); letter-spacing: .04em; }
+.ratio-track.is-text::before, .ratio-track.is-text::after { display: none; }
+.ratio-fig .is-better { background: var(--accent); }
+.ratio-fig .is-mixed { background: rgb(var(--g-8a9990)); }
+.ratio-fig .is-worse { background: var(--warm); }
+.ratio-val { color: rgb(var(--g-c9d6cc)); font: 9px/1.5 var(--mono); text-align: right; }
+.ratio-axis { padding: 6px 0 0; border-bottom: 0; }
+.ratio-ticks { position: relative; height: 12px; }
+.ratio-ticks span { position: absolute; left: var(--x); transform: translateX(-50%); color: var(--muted); font: 8px var(--mono); }
+.ratio-ticks span::before { content: ""; position: absolute; left: 50%; top: -6px; height: 4px; border-left: 1px solid var(--line-bright); }
+.ratio-fig figcaption { max-width: 780px; margin-top: 18px; color: rgb(var(--g-8b9990)); font-size: 13px; line-height: 1.7; }
+
+/* 04 Advice */
+.advice { padding-top: 112px; padding-bottom: 128px; background: rgb(var(--g-0e1413)); border-block: 1px solid var(--line); }
+.advice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-bright); border-bottom: 1px solid var(--line-bright); }
+.advice-card { padding: 28px clamp(1.2rem, 2.4vw, 2.2rem) 30px 0; border-right: 1px solid var(--line); }
+.advice-card + .advice-card { padding-left: clamp(1.2rem, 2.4vw, 2.2rem); }
+.advice-card:last-child { border-right: 0; padding-right: 0; }
+.advice-card .bga-label { color: var(--accent); margin-bottom: 14px; }
+.advice-card h3 { margin: 0 0 16px; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.15; letter-spacing: -.05em; font-weight: 500; }
+.advice-card p { margin: 0 0 14px; color: rgb(var(--g-a1aca4)); font-size: 14px; line-height: 1.75; }
+.advice-card .advice-limit { margin: 18px 0 0; padding: 12px 14px; border-left: 1px solid var(--cyan); background: rgba(var(--cyan-rgb), .045); color: rgb(var(--g-9aa79e)); font-size: 13px; }
+.advice-limit strong { color: var(--paper); font-weight: 600; }
+.advice-note { max-width: 720px; }
+
+/* 06 Lineage */
+.closing-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 28px; }
+.closing-actions .button { margin: 0; }
+
+@media (max-width: 1050px) {
+  .advice-grid { grid-template-columns: minmax(0, 1fr); }
+  .advice-card, .advice-card + .advice-card { padding: 26px 0 28px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .advice-card:last-child { border-bottom: 0; }
+}
+@media (max-width: 760px) {
+  .advice { padding-top: 78px; padding-bottom: 86px; }
+  .bge-figure .cga { inset: 48px 16px 44px; gap: 13px; }
+  .cga-plot, .cga-champion { gap: 2px; }
+  .bge-glossary { grid-template-columns: minmax(0, 1fr); }
+  .ratio-key { margin-left: 0; }
+  .ratio-row { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "n what val" ". track track"; gap: 8px 12px; padding: 10px 0; }
+  .ratio-n { grid-area: n; }.ratio-what { grid-area: what; }.ratio-val { grid-area: val; max-width: 7.5rem; }
+  .ratio-track, .ratio-ticks { grid-area: track; }
+  .ratio-axis { row-gap: 0; padding-top: 8px; }
+}
+@media (max-width: 430px) {
+  .cga-readout, .cga-event { font-size: 7px; letter-spacing: .08em; }
+  .bge-figure .method-legend { gap: 8px 10px; }
+  .bge-glossary > div { grid-template-columns: 72px minmax(0, 1fr); }
+  .advice-card p, .bge-glossary dd { font-size: 13px; }
+}
