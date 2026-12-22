@@ -1,5 +1,5 @@
 # Checks the site in Safari on macOS and in Mobile Safari on an iOS Simulator.
-# Runs on pushes to branches other than main, or by hand. Results are uploaded as the
+# Runs on pushes to branches other than main, or by hand (optionally on another macOS runner label). Results are uploaded as the
 # "safari-results" artifact: macos.txt, ios.txt, reports.jsonl and screenshots.
 name: Safari check
 
@@ -7,13 +7,17 @@ on:
   push:
     branches-ignore: [main]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner label to try when macos-latest has no capacity
+        default: macos-latest
 
 permissions:
   contents: read
 
 jobs:
   safari:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
